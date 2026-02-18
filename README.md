@@ -1,6 +1,8 @@
-> **AI Disclosure:** Este setup fue construído y parcialmente documentado con una gran asistencia de herramientas de IA (Gemini, Claude, modelos locales vía Ollama).
+> **AI Disclosure:** This setup was built and partially documented with significant assistance from AI tools (Gemini, Claude, local models via Ollama).
 
-# 🏗️ Arquitectura
+> 🌐 **English** · **[Español](README.es.md)**
+
+# 🏗️ Architecture
 
 ![Linux](https://img.shields.io/badge/Linux-CachyOS%20%2B%20Debian-blue?logo=linux)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker)
@@ -13,38 +15,38 @@
 
 ```mermaid
 graph TD
-    %% Internet y Perímetro
-    Internet(("Internet")) --- ISP["Router ISP - Modo Bridge/Passthru"]
-    ISP --- Router["Router Dedicado - Control Total"]
+    %% Internet & Perimeter
+    Internet(("Internet")) --- ISP["ISP Router - Bridge/Passthru Mode"]
+    ISP --- Router["Dedicated Router - Full Control"]
 
-    subgraph Proxmox_Node ["Servidor Proxmox"]
-        PVE["Hypervisor Proxmox"]
+    subgraph Proxmox_Node ["Proxmox Server"]
+        PVE["Proxmox Hypervisor"]
 
         subgraph LXC_Net ["LXC: Network Services"]
             Pihole["Pi-hole + Unbound"]
-            TS["Tailscale - Acceso Remoto Seguro"]
+            TS["Tailscale - Secure Remote Access"]
         end
 
         subgraph VM_Debian ["VM: Debian Trixie"]
             Docker["Docker Engine"]
             Docker --- Caddy["Caddy - Reverse Proxy"]
             Docker --- CS["CrowdSec - IPS/IDS"]
-            Docker --- Apps["Resto de Apps"]
+            Docker --- Apps["All Other Apps"]
         end
     end
 
-    %% Conexiones de red
+    %% Network connections
     Router --- Switch["Switch / AP"]
     Switch --- PVE
     Router ---|"DNS"| Pihole
 
-    %% Acceso remoto
+    %% Remote access
     Internet ---|"VPN"| TS
 
-    %% Flujo de DNS
-    Apps -.->|"Consultas DNS"| Pihole
+    %% DNS flow
+    Apps -.->|"DNS Queries"| Pihole
 
-    %% Estilo
+    %% Styling
     style Router fill:#f96,stroke:#333,stroke-width:2px
     style Pihole fill:#4f4,stroke:#333
     style Caddy fill:#44f,color:#fff
@@ -53,47 +55,47 @@ graph TD
 
 ---
 
-# 🛠️ Servicios
+# 🛠️ Services
 
-## 🛜 Red
+## 🛜 Networking
 
-| Servicio | Descripción | Rol |
-|---------|-------------|-----|
-| [Pi-hole](https://pi-hole.net/) | Bloquea anuncios y rastreadores en el nivel DNS para todos los dispositivos de la red — teléfonos, televisores inteligentes, consolas — sin configuración por dispositivo | Bloqueador |
-| [Unbound](https://nlnetlabs.nl/projects/unbound/about/) | Resolutor DNS recursivo — consulta DNS directamente a los servidores raíz sin depender de proveedores externos | DNS |
-| [Tailscale](https://tailscale.com/) | VPN sin configuración — acceso remoto seguro a todos los servicios desde cualquier lugar | Acceso remoto |
-| [Caddy](https://caddyserver.com/) | Proxy inverso con CA TLS interna — HTTPS y URLs cómodas (en vez de IP:puerto) para cada servicio sin Let's Encrypt ni exposición del puerto 443 | Red, Proxy inverso |
-| [CrowdSec](https://www.crowdsec.net/) | WAF/IPS colaborativo — bloquea actores maliciosos conocidos utilizando feeds de inteligencia de amenazas de la comunidad | Seguridad |
-| [Watchtower](https://github.com/containrrr/watchtower) | Mantiene todos los contenedores actualizados automáticamente con notificaciones de Telegram en cada actualización | Actualizaciones |
-| [Forgejo](https://forgejo.org/) | Alternativa a GitHub — forge de Git autoalojada con issues, pull requests y CI/CD | Git |
-| [Beszel](https://github.com/henrygd/beszel) | Alternativa ligera a Datadog/Grafana Cloud — monitoreo de CPU, RAM, disco y contenedores Docker | Monitoreo |
-| [Dozzle](https://dozzle.dev/) | Visor de logs de Docker en tiempo real — alternativa a Papertrail para el seguimiento de logs de contenedores locales | Logs |
-| [Dockge](https://github.com/louislam/dockge) | Interfaz web para gestionar todas las pilas de Docker Compose desde una única interfaz | Gestión de Compose |
-| [Homepage](https://github.com/gethomepage/homepage) | Dashboard unificado con widgets de estado en tiempo real para todos los servicios | Dashboard |
+| Service | Description | Role |
+|---------|-------------|------|
+| [Pi-hole](https://pi-hole.net/) | Blocks ads and trackers at the DNS level for every device on the network — phones, smart TVs, consoles — no per-device setup required | Ad blocker |
+| [Unbound](https://nlnetlabs.nl/projects/unbound/about/) | Recursive DNS resolver — queries root DNS servers directly without relying on third-party providers | DNS |
+| [Tailscale](https://tailscale.com/) | Zero-config VPN — secure remote access to all services from anywhere | Remote access |
+| [Caddy](https://caddyserver.com/) | Reverse proxy with internal TLS CA — HTTPS and friendly URLs (instead of IP:port) for every service without Let's Encrypt or port 443 exposure | Reverse proxy |
+| [CrowdSec](https://www.crowdsec.net/) | Collaborative WAF/IPS — blocks known bad actors using community threat intelligence feeds | Security |
+| [Watchtower](https://github.com/containrrr/watchtower) | Keeps all containers up to date automatically with Telegram notifications on each update | Updates |
+| [Forgejo](https://forgejo.org/) | GitHub alternative — self-hosted Git forge with issues, pull requests, and CI/CD | Git |
+| [Beszel](https://github.com/henrygd/beszel) | Lightweight Datadog/Grafana Cloud alternative — CPU, RAM, disk, and Docker container monitoring | Monitoring |
+| [Dozzle](https://dozzle.dev/) | Real-time Docker log viewer — Papertrail alternative for local container log tailing | Logs |
+| [Dockge](https://github.com/louislam/dockge) | Web UI for managing all Docker Compose stacks from a single interface | Compose management |
+| [Homepage](https://github.com/gethomepage/homepage) | Unified dashboard with live status widgets for all services | Dashboard |
 
-## 📁 Archivos
-| Servicio | Descripción | Rol |
-|---------|-------------|-----|
-| [Samba](https://www.samba.org/) | Recursos compartidos de archivos SMB accesibles en la LAN; combinado con Tailscale, actúa como un Google Drive autoalojado accesible desde cualquier lugar | Acceso a archivos |
-| [Syncthing](https://syncthing.net/) | Protocolo de sincronización de archivos P2P, continuo y cifrado. Garantiza que los datos (ej. Obsidian) sean idénticos y locales en todos los dispositivos sin depender de un servidor central (o de SMB) | Sincronización P2P |
-| [Immich](https://github.com/immich-app/immich) | Galería con funciones de IA para reconocimiento de rostro, búsqueda semántica, mapa con ubicación y álbumes automáticos (gracias al script de Python [immich-album-folder-creator](https://github.com/Salvoxia/immich-folder-album-creator) de @Salvoxia) | Galería con IA |
+## 📁 Files
+| Service | Description | Role |
+|---------|-------------|------|
+| [Samba](https://www.samba.org/) | SMB file shares accessible on LAN; combined with Tailscale, acts as a self-hosted Google Drive accessible from anywhere | File access |
+| [Syncthing](https://syncthing.net/) | Encrypted, continuous P2P file sync protocol. Ensures data (e.g. Obsidian vaults) stays identical and local across all devices without relying on a central server (or SMB) | P2P sync |
+| [Immich](https://github.com/immich-app/immich) | Photo gallery with AI features for face recognition, semantic search, location maps, and automatic albums (powered by @Salvoxia's [immich-album-folder-creator](https://github.com/Salvoxia/immich-folder-album-creator) Python script) | AI photo gallery |
 
-## ⛵ Navegación
-| Servicio | Descripción | Rol |
-|---------|-------------|-----|
-| [Vaultwarden](https://github.com/dani-garcia/vaultwarden) | Gestor de contraseñas, reemplaza o complementa 1Password/LastPass | Gestión de contraseñas |
-| [Karakeep](https://github.com/karakeep-app/karakeep) | Gestor de marcadores con IA (Ollama), reemplaza o complementa Pocket/Raindrop | Gestión de marcadores |
-| [SearXNG](https://github.com/searxng/searxng) | Buscador web altamente personalizable. Alternativa local a Google | Buscador |
-| [JDownloader 2](https://jdownloader.org/) | Gestor de descargas multifuente con descifrado de enlaces y soporte para extensiones de navegador | Gestor de descargas |
+## ⛵ Browsing
+| Service | Description | Role |
+|---------|-------------|------|
+| [Vaultwarden](https://github.com/dani-garcia/vaultwarden) | Password manager, replaces or complements 1Password/LastPass | Password management |
+| [Karakeep](https://github.com/karakeep-app/karakeep) | AI-powered bookmark manager (via Ollama), replaces or complements Pocket/Raindrop | Bookmark management |
+| [SearXNG](https://github.com/searxng/searxng) | Highly customizable metasearch engine. Local Google alternative | Search |
+| [JDownloader 2](https://jdownloader.org/) | Multi-source download manager with link decryption and browser extension support | Download manager |
 
-## 🤖 Stack de IA
-| Servicio | Descripción | Rol |
-|---------|-------------|-----|
-| [Open WebUI](https://github.com/open-webui/open-webui) | Alternativa local a servicios de IA, propulsado por modelos locales (Ollama) y con muchas funcionalidades (RAG, pipelines, functions, etc.) y alta integración con otras soluciones locales (Searxng, Perplexica, Qdrant, Ollama, ComfyUI, etc.) | GUI IA |
-| [Perplexica](https://github.com/ItzCrazyKns/Perplexica) | Alternativa local a Perplexity AI | Buscador IA |
-| [Qdrant](https://github.com/qdrant/qdrant) | Base de datos vectorial para búsqueda semántica y RAG | DB Vectorial |
-| [Ollama](https://github.com/ollama/ollama) | Local LLM inference runtime — sirve modelos a toda la red local a través de la GPU AMD ROCm | LLM |
-| [ComfyUI](https://github.com/comfyanonymous/ComfyUI) | Alternativa local a Midjourney/DALL-E — editor de nodos Stable Diffusion ejecutándose en la GPU AMD | Generador de imágenes IA |
+## 🤖 AI Stack
+| Service | Description | Role |
+|---------|-------------|------|
+| [Open WebUI](https://github.com/open-webui/open-webui) | Local alternative to cloud AI services, powered by local models (Ollama) with extensive features (RAG, pipelines, functions, etc.) and deep integration with other local solutions (SearXNG, Perplexica, Qdrant, Ollama, ComfyUI, etc.) | AI GUI |
+| [Perplexica](https://github.com/ItzCrazyKns/Perplexica) | Local Perplexity AI alternative | AI search |
+| [Qdrant](https://github.com/qdrant/qdrant) | Vector database for semantic search and RAG embeddings | Vector DB |
+| [Ollama](https://github.com/ollama/ollama) | Local LLM inference runtime — serves models to the entire LAN via AMD ROCm GPU | LLM |
+| [ComfyUI](https://github.com/comfyanonymous/ComfyUI) | Local Midjourney/DALL-E alternative — Stable Diffusion node editor running on AMD GPU | AI image generation |
 
 ```mermaid
 graph LR
@@ -110,13 +112,13 @@ graph LR
         PX["Perplexica"]
     end
 
-    %% Conexiones de API
+    %% API connections
     OWUI <-->|"API :11434"| Ollama_svc
     PX <-->|"API :11434"| Ollama_svc
     OWUI -->|"Image Gen API"| Comfy
 
-    %% Acceso Usuario
-    User(("Usuario")) -->|"Browser"| OWUI
+    %% User access
+    User(("User")) -->|"Browser"| OWUI
     User -->|"Browser"| Comfy
 
     style GPU fill:#e11,color:#fff
@@ -124,189 +126,191 @@ graph LR
     style OWUI fill:#00adff,color:#fff
 ```
 
-## 📊 Otros
+## 📊 Other
 
-| Servicio | Descripción | Rol |
-|---------|-------------|-----|
-| [Frigate](https://github.com/blakeblackshear/frigate) | Reemplaza las suscripciones NVR en la nube (Nest/Ring/Arlo) — detección local de objetos por IA en cámaras de seguridad, las grabaciones nunca salen de la red | Vigilancia |
-| [n8n](https://github.com/n8n-io/n8n) | Zapier/Make replacement — automatización visual de flujos de trabajo con más de 400 integraciones, sin suscripción | Automatización |
+| Service | Description | Role |
+|---------|-------------|------|
+| [Frigate](https://github.com/blakeblackshear/frigate) | Replaces cloud NVR subscriptions (Nest/Ring/Arlo) — local AI object detection on security cameras, footage never leaves the network | Surveillance |
+| [n8n](https://github.com/n8n-io/n8n) | Zapier/Make replacement — visual workflow automation with 400+ integrations, no subscription required | Automation |
 
 ## 📺 Streaming
 
-| Servicio | Descripción | Rol |
-|---------|-------------|-----|
-| [Comet](https://github.com/g0ldyy/comet) | Backend de addons de Stremio autoalojado para descubrimiento de medios e integración con Debrid | Addon Stremio |
-| [Jackett](https://github.com/Jackett/Jackett) | Agregador unificado de indexadores de contenido con soporte para bypass de Cloudflare | Agregador de indexadores |
+| Service | Description | Role |
+|---------|-------------|------|
+| [Comet](https://github.com/g0ldyy/comet) | Self-hosted Stremio addon backend for media discovery and debrid integration | Stremio addon |
+| [Jackett](https://github.com/Jackett/Jackett) | Unified content indexer aggregator with Cloudflare bypass support | Indexer aggregator |
 
 ---
 
-## 🏆 Logros
+## 🏆 Technical Highlights
 
-**Sin suscripciones a la nube, todo corre local**
-Todo el stack reemplaza o complementa servicios que requieren suscripciones a partir de cierto punto: Google Photos (Immich), Google Drive (Samba + Syncthing), ChatGPT/Claude (Ollama + Open WebUI), 1Password (Vaultwarden), Zapier (n8n), GitHub (Forgejo), Perplexity AI (Perplexica), Pocket (Karakeep), Nest/Ring (Frigate). Los datos de estos también se mantienen locales bajo mi control.
+**No cloud subscriptions — everything runs locally**
+The entire stack replaces or complements services that require paid subscriptions: Google Photos (Immich), Google Drive (Samba + Syncthing), ChatGPT/Claude (Ollama + Open WebUI), 1Password (Vaultwarden), Zapier (n8n), GitHub (Forgejo), Perplexity AI (Perplexica), Pocket (Karakeep), Nest/Ring (Frigate). All data stays local under my control.
 
-**IA acelerada por GPU**
-Ollama y ComfyUI corren en mi computadora de uso personal, que tiene una RX 6700 XT con soporte ROCm (I use arch btw). Open WebUI se conecta por LAN con estas instancias.
+**GPU-accelerated local AI**
+Ollama and ComfyUI run on my personal desktop with an RX 6700 XT using ROCm (I use arch btw). Open WebUI connects over LAN to these instances.
 
-**Acceso remoto sin intermediario de la nube**
-Todos mis servicios y archivos son accesibles desde cualquier lugar a través de Tailscale, que enruta el tráfico a través de la red local en lugar de un servidor VPN de tercera parte. Pi-hole maneja DNS para la red, por lo que los dominios creados por Caddy resuelven de la misma manera local y remota.
+**Remote access without a cloud middleman**
+All services and files are reachable from anywhere via Tailscale, which routes traffic through the home network instead of a third-party VPN server. Pi-hole handles DNS for the network, so Caddy's custom domains resolve the same way locally and remotely.
 
-**Cámaras de seguridad sin exposición a la nube**
-Frigate procesa las transmisiones de las cámaras localmente usando detección de objetos por IA (personas, vehículos, animales). Las grabaciones se almacenan en discos locales y nunca se suben a ningún servicio en la nube.
+**Security cameras without cloud exposure**
+Frigate processes camera feeds locally using AI object detection (people, vehicles, animals). Footage is stored on local disks and never uploaded to any cloud service.
 
-**Aislamiento de red Docker**
-Cada stack utiliza una red backend dedicada (`internal: true`) (e.g., `ia_internal`, `immich_default`). Solo el contenedor web se une a `caddy_net`. Las bases de datos, caches y workers nunca son alcanzables desde fuera de su stack.
+**Docker network isolation**
+Each stack uses a dedicated `internal: true` backend network (e.g., `ia_internal`, `immich_default`). Only the web-facing container joins `caddy_net`. Databases, caches, and workers are never reachable from outside their stack.
 
-**Actualizaciones automáticas con notificaciones**
-Watchtower verifica diariamente las imágenes a las 10:00 AM y envía notificaciones de Telegram en caso de actualizaciones. Todos los contenedores usan etiquetas fijas o estables; `latest` solo donde no proporciona alternativas upstream.
+**Automatic updates with notifications**
+Watchtower checks for new images daily at 10:00 AM and sends Telegram notifications on updates. All containers use pinned or stable tags; `latest` only where upstream doesn't provide alternatives.
 
-**Descubrimiento de servicios basado en DNS**
-Caddy resuelve backends por nombre de contenedor Docker (e.g., `reverse_proxy immich_server:2283`). No IP codificadas para servicios internos. Pi-hole wildcard `address=/.dominio/192.168.0.11` enruta todo `*.dominio` a Caddy.
-
----
-
-# 🧠 Decisiones varias
-
-A lo largo del armado de este servidor, tomé varias decisiones con criterios altamente circunstanciales, según necesidad, practicidad y ganas de aprender en un momento dado.
-
-### Por qué Proxmox?
-El servidor empezó siendo un sistema muy simple con Open Media Vault, pero la interfaz de OMV y sus plugins me fueron resultando más y más insuficientes. Además, la interfaz no siempre reflejaba los cambios que se hicieran por fuera de esta. Por otro lado, Proxmox VE me permitía aprender un poco sobre virtualización, y sus LXC me daban la oportunidad de aislar ciertos servicios críticos pero livianos.
-
-### Por qué Docker Compose vs Kubernetes?
-Kubernetes es el estándar de la industria, pero para un solo servidor, **Docker Compose** es mucho más fácil de mantener. No necesito la complejidad adicional de K8s porque no tengo cientos de servidores ni necesito autoescalado. Prefiero la estabilidad y la simplicidad.
-
-### Por qué Tailscale? Por qué no Wireguard?
-Tailscale me permite acceder a mis servicios de forma segura desde cualquier lugar **sin abrir puertos** en mi router. Es más seguro que exponer un servidor VPN tradicional a internet.
-
-### Por qué Pihole vs. Adguard? Por qué una LXC?
-También fue muy importante su complementariedad con Unbound.
-
-### Por qué Caddy vs Nginx? Por qué no las URL de Tailscale? Por qué certificados autofirmados?
-Elegí Caddy porque maneja **HTTPS automáticamente**. Con Nginx, necesitaría configurar Certbot por separado y escribir archivos de configuración más largos. Caddy hace el mismo trabajo con solo unas pocas líneas.
-
-### Por qué Dockge + Dozzle vs. Portainer?
-La VM de Debian tuvo a Portainer como su primer gestor de Docker, pero me empezó a parecer pesado, con funcionalidades que realmente no usaba (al menos no vía Portainer) y poco respetuoso para con mis estructuras de archivos (crea su propia carpeta para los compose). En cambio, Dockge y Dozzle me dan justo las cosas que busco en ambas aplicaciones, y me permiten mantener la estructura de archivos que yo quiera, y hasta modificar los archivos por fuera de Dockge.
+**DNS-based service discovery**
+Caddy resolves backends by Docker container name (e.g., `reverse_proxy immich_server:2283`). No hardcoded IPs for internal services. Pi-hole wildcard `address=/.domain/192.168.0.11` routes all `*.domain` to Caddy.
 
 ---
 
-# 🛠️ Recursos de Hardware
-La selección de hardware para este homelab se rige por una filosofía de eficiencia y relación costo-beneficio, priorizando la estabilidad del sistema y el control total sobre el flujo de datos.
+# 🧠 Design Decisions
 
-**1. Servidor Principal (Nodo de Virtualización)**
+Throughout the build-out of this server, I made several decisions based on highly situational criteria — need, practicality, and what I felt like learning at any given moment.
 
-Este equipo actúa como el "cerebro" de la infraestructura, corriendo Proxmox VE como hypervisor.
+### Why Proxmox?
+The server started as a simple Open Media Vault setup, but OMV's interface and plugins became increasingly insufficient. Also, the interface didn't always reflect changes made outside of it. Proxmox VE let me learn about virtualization, and its LXC containers gave me the chance to isolate critical but lightweight services.
 
-* CPU: Intel i5 11400F (6 núcleos / 12 hilos)
+### Why Docker Compose vs Kubernetes?
+Kubernetes is the industry standard, but for a single server, **Docker Compose** is much easier to maintain. I don't need the extra complexity of K8s because I don't have hundreds of servers or auto-scaling needs. I prefer stability and simplicity.
+
+### Why Tailscale? Why not WireGuard?
+Tailscale lets me access my services securely from anywhere **without opening ports** on my router. It's safer than exposing a traditional VPN server to the internet.
+
+### Why Pi-hole vs AdGuard? Why an LXC?
+Its complementarity with Unbound was also a very important factor.
+
+### Why Caddy vs Nginx? Why not Tailscale URLs? Why self-signed certificates?
+I chose Caddy because it handles **HTTPS automatically**. With Nginx, I would need to configure Certbot separately and write longer config files. Caddy does the same job with just a few lines.
+
+### Why Dockge + Dozzle vs Portainer?
+The Debian VM originally ran Portainer as its Docker manager, but it started feeling heavy, with features I didn't actually use (at least not through Portainer) and disrespectful of my file structures (it creates its own folder for compose files). Dockge and Dozzle instead give me exactly what I need from both tools, while letting me keep whatever file structure I want and even edit files outside of Dockge.
+
+---
+
+# 🛠️ Hardware
+
+Hardware selection for this homelab follows a philosophy of efficiency and cost-effectiveness, prioritizing system stability and full control over data flow.
+
+**1. Main Server (Virtualization Node)**
+
+This machine acts as the infrastructure's "brain", running Proxmox VE as hypervisor.
+
+* CPU: Intel i5 11400F (6 cores / 12 threads)
 
 * RAM: 16GB DDR4
 
-* Almacenamiento:
+* Storage:
 
-* Sistema y Apps: SSD (NVMe) para alta velocidad de respuesta.
+* System & Apps: NVMe SSD for fast response times.
 
-* Datos y Media: 2x HDD en configuración de almacenamiento masivo.
+* Data & Media: 2x HDD for mass storage.
 
-* Rol: Host de máquinas virtuales (Debian/Docker) y contenedores LXC (Networking).
+* Role: Host for virtual machines (Debian/Docker) and LXC containers (Networking).
 
-**2. Workstation & Inferencia de IA**
+**2. Workstation & AI Inference**
 
-Mi estación de trabajo personal, que sirve como nodo de cómputo de alto rendimiento para tareas de Inteligencia Artificial.
+My personal workstation, which serves as a high-performance compute node for AI tasks.
 
 OS: Arch based, btw
 
 CPU: Ryzen 5 7600
 
-GPU: AMD Radeon RX 6700 XT (12GB VRAM) – Utilizada para inferencia local de LLMs y generación de imágenes. La GPU AMD fue integrada en el flujo de trabajo del servidor para demostrar un entorno de cómputo distribuido, donde el servidor solicita la potencia de procesamiento a la Workstation solo cuando es necesario.
+GPU: AMD Radeon RX 6700 XT (12GB VRAM) — Used for local LLM inference and image generation. The AMD GPU was integrated into the server's workflow to demonstrate a distributed compute environment, where the server requests processing power from the Workstation only when needed.
 
 RAM: 32GB DDR5
 
-**3. Infraestructura de Red y Perímetro**
+**3. Network & Perimeter Infrastructure**
 
-He optado por una arquitectura de red segmentada para maximizar el control y la cobertura:
+I opted for a segmented network architecture to maximize control and coverage:
 
-* Router Principal: Router Wi-Fi 6 de alto rendimiento (Dual-Band). Elegido por su capacidad de gestionar múltiples flujos de datos y permitir la configuración de DNS personalizados a nivel de DHCP. El uso de un Router dedicado permite separar el tráfico y mejorar la seguridad que los equipos estándar de los ISP no pueden garantizar.
+* Main Router: High-performance Wi-Fi 6 router (Dual-Band). Chosen for its ability to handle multiple data streams and allow custom DNS configuration at the DHCP level. Using a dedicated router separates traffic and improves security beyond what standard ISP equipment can provide.
 
-* Extensión de Señal: Punto de acceso Gigabit cableado, configurado para eliminar puntos muertos y mantener la estabilidad de los servicios IoT.
+* Signal Extension: Wired Gigabit access point, configured to eliminate dead zones and maintain IoT service stability.
 
-* Seguridad Física: Cámara de seguridad Wi-Fi con integración local, gestionada de forma privada para evitar la dependencia de nubes propietarias.
-
----
-
-# 🖥️ ¿Qué es un homelab?
-
-Un homelab es un entorno de tecnología personal que se construye a nivel doméstico, donde los profesionales o los entusiastas de IT aprendemos y experimentamos sistemas informáticos. Puede ir desde un simple Raspberry Pi o una computadora sin uso hasta a un conjunto de servidores, switches y equipos de red.
-
-# 🚀 ¿Por qué hice un homelab?
-
-Mi objetivo principal fue ganar más control sobre mis dispositivos y herramientas de uso diario. ¿Estaban mis archivos personales seguros en los servicios de nube provistos por terceros?
-
-El cierre de la popular MegaUpload, que coincidió con mi adolescencia y mis primeros años como internauta, sembró una desconfianza temprana al respecto. Pero también contribuyeron eventos más ordinarios, como:
-
-* Los cambios en las tarifas de los servicios de nube.
-
-* La eliminación de archivos por incumplimientos reales o ficticios de los siempre cambiantes ToS (Terms of Service) de las plataformas.
-
-Finalmente, creo también que:
-
-1) prácticamente ninguna plataforma de nube garantiza un nivel de privacidad adecuado para el alojamiento de archivos personales y,
-
-2) un usuario nunca debería depender de una sola opción (ni siquiera autoalojada) para la preservación de los mismos (ver estrategias 3-2-1, por ejemplo).
-
-> Siempre que aquí se habla de "reemplazo", puede hablarse también de "complementariedad". Adoptar una solución no implica abandonar otra, sino reducir la dependencia.
-
-Por otro lado, creo que el autoalojamiento de servicios permite y fuerza al usuario a entender (así como a adpatar) un poco más cómo los mismos funcionan y gestionan su información, lo cual contribuye al ejercicio de un control más auténtico sobre ambos.
-
-En suma, esto permite lograr: más control y conocimiento de nuestros sistemas, más privacidad, menos gastos (aunque esto depende de cuán lejos quiera uno llevar el hobby).
-
-
-
-# 🎯 ¿Quién puede beneficiarse de un homelab?
-
-Si bien este homelab nace para satisfacer necesidades y curiosidades personales, distintas partes de su arquitectura pueden aprovecharse en otros escenarios de mayor escala.
-
-**🏠 Uso personal y familiar**
-* Control de almacenamientos: Reemplazo de servicios de almacenamiento en la nube (Google Photos/Drive) por soluciones simples como Samba (+ Tailscale para acceso remoto)
-* Seguridad doméstica: Gestión de cámaras de seguridad con Frigate, procesando el video localmente sin enviar datos a servidores externos, con mayor seguridad que las aplicaciones propietarias y sin sus límites de pago.
-* Higiene digital: Navegación limpia de publicidad y rastreadores mediante el filtrado DNS de Pihole.
-* Gestión de contraseñas: Reemplazo de servicios como LastPass por Vaultwarden, una alternativa de código abierto y autoalojada.
-
-**💼 Pequeños Emprendimientos y PyMEs**
-
-Muchas de estas soluciones permiten a pequeñas organizaciones profesionalizar su infraestructura con costos mínimos de licenciamiento:
-
-* Infraestructura de red segura: La combinación de un router dedicado + Tailscale permite conectar sucursales o empleados remotos de forma cifrada sin configuraciones complejas de VPN tradicionales.
-* Protección de activos: Implementar Caddy + CrowdSec ofrece una capa de seguridad empresarial (WAF e IPS) para proteger sitios web o herramientas internas contra ataques de fuerza bruta y bots.
-* IA privada y productividad: El despliegue de Open WebUI + Ollama permite que una empresa utilice modelos de lenguaje (LLMs) para analizar documentos internos confidenciales sin que esos datos salgan de su infraestructura ni alimenten modelos de terceros.
-* Vigilancia: Implementar Frigate permite monitorear cámaras de seguridad localmente, procesando el video en el servidor y almacenando solo los eventos relevantes, lo que reduce los costos, así como la carga de datos en la nube y mejora la privacidad.
+* Physical Security: Wi-Fi security camera with local integration, privately managed to avoid dependency on proprietary clouds.
 
 ---
 
-## 📂 Estructura del repositorio
+# 🖥️ What is a homelab?
+
+A homelab is a personal technology environment built at home, where IT professionals and enthusiasts learn and experiment with computer systems. It can range from a simple Raspberry Pi or unused computer to a full set of servers, switches, and networking equipment.
+
+# 🚀 Why did I build a homelab?
+
+My main goal was to gain more control over my daily devices and tools. Were my personal files truly safe in third-party cloud services?
+
+The shutdown of the popular MegaUpload, which coincided with my teenage years and my first years as an internet user, planted an early distrust. But more ordinary events also contributed, such as:
+
+* Changes in cloud service pricing.
+
+* File deletion due to real or fictitious violations of platforms' ever-changing Terms of Service.
+
+I also believe that:
+
+1) virtually no cloud platform guarantees an adequate level of privacy for personal file storage, and
+
+2) a user should never depend on a single option (not even a self-hosted one) for preserving their data (see 3-2-1 backup strategies, for example).
+
+> Whenever "replacement" is mentioned here, it can also mean "complementarity". Adopting a solution doesn't mean abandoning another — it means reducing dependency.
+
+Furthermore, I believe that self-hosting services allows and forces users to better understand (and adapt) how those services work and manage their information, contributing to a more authentic exercise of control over both.
+
+In short, this enables: more control and knowledge of our systems, more privacy, lower costs (though this depends on how far one wants to take the hobby).
+
+
+
+# 🎯 Who can benefit from a homelab?
+
+While this homelab was born to satisfy personal needs and curiosities, different parts of its architecture can be leveraged in larger-scale scenarios.
+
+**🏠 Personal and family use**
+* Storage control: Replace cloud storage services (Google Photos/Drive) with simple solutions like Samba (+ Tailscale for remote access)
+* Home security: Manage security cameras with Frigate, processing video locally without sending data to external servers, with better security than proprietary apps and without their payment limits.
+* Digital hygiene: Clean browsing free of ads and trackers through Pi-hole's DNS filtering.
+* Password management: Replace services like LastPass with Vaultwarden, an open-source, self-hosted alternative.
+
+**💼 Small Businesses and SMEs**
+
+Many of these solutions allow small organizations to professionalize their infrastructure with minimal licensing costs:
+
+* Secure network infrastructure: The combination of a dedicated router + Tailscale allows connecting branch offices or remote employees with encryption, without complex traditional VPN configurations.
+* Asset protection: Deploying Caddy + CrowdSec provides enterprise-grade security (WAF and IPS) to protect websites or internal tools against brute force attacks and bots.
+* Private AI and productivity: Deploying Open WebUI + Ollama allows a business to use language models (LLMs) to analyze confidential internal documents without that data leaving their infrastructure or feeding third-party models.
+* Surveillance: Deploying Frigate allows monitoring security cameras locally, processing video on the server and storing only relevant events, reducing costs, cloud data load, and improving privacy.
+
+---
+
+## 📂 Repository Structure
 
 ```
 homelab/
 ├── docker/
-│   ├── beszel/             # Monitoreo
-│   ├── caddy-crowdsec/     # Caddyfile + compose (proxy inverso + WAF)
-│   ├── comfyui/            # Generación de imágenes (local, ROCm6)
-│   ├── dockge/             # Gestor web de Docker Compose
-│   ├── dozzle/             # Visor de logs de contenedores
-│   ├── forgejo/            # Servicio Git
-│   ├── frigate/            # NVR + detección de objetos por IA
-│   ├── homepage/           # Dashboard de servicios
+│   ├── beszel/             # Monitoring
+│   ├── caddy-crowdsec/     # Caddyfile + compose (reverse proxy + WAF)
+│   ├── comfyui/            # Image generation (local, ROCm6)
+│   ├── dockge/             # Docker Compose web manager
+│   ├── dozzle/             # Real-time container log viewer
+│   ├── forgejo/            # Git service
+│   ├── frigate/            # NVR + AI object detection
+│   ├── homepage/           # Service dashboard
 │   ├── ia-stack/           # Open WebUI, Perplexica, SearXNG, Qdrant, Redis
-│   ├── immich/             # Galería de fotos con IA
-│   ├── jdownloader-2/      # Gestor de descargas
-│   ├── karakeep/           # Marcadores con IA
-│   ├── n8n/                # Automatización de flujos
-│   ├── ollama/             # Inferencia LLM (local, AMD ROCm)
-│   ├── samba/              # Compartición de archivos SMB
+│   ├── immich/             # AI photo gallery
+│   ├── jdownloader-2/      # Download manager
+│   ├── karakeep/           # AI bookmarks
+│   ├── n8n/                # Workflow automation
+│   ├── ollama/             # LLM inference (local, AMD ROCm)
+│   ├── samba/              # SMB file shares
 │   ├── stremio-stack/      # Comet, Jackett
-│   ├── syncthing/          # Sincronización P2P
-│   ├── vaultwarden/        # Gestor de contraseñas
-│   └── watchtower/         # Actualizaciones automáticas
+│   ├── syncthing/          # P2P sync
+│   ├── vaultwarden/        # Password manager
+│   └── watchtower/         # Automatic updates
 ├── .gitignore
-└── README.md
+├── README.md
+└── README.es.md
 ```
 
-Cada directorio contiene un `compose.yml` (o `docker-compose.yaml`) con la configuración del servicio. Los secretos se gestionan mediante archivos `.env` excluidos por `.gitignore`.
+Each directory contains a `compose.yml` (or `docker-compose.yaml`) with the service configuration. Secrets are managed via `.env` files excluded by `.gitignore`.
