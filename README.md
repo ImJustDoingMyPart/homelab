@@ -193,5 +193,6 @@ Each stack includes a `.env.example` with placeholder values. Copy to `.env` and
 ## Docs
 
 - [Architecture](docs/architecture.md) — Multi-machine setup, Docker networking patterns
+- [AI Stack](docs/ai-stack.md) — Component topology and request flow diagrams for the GPU/LLM pipeline
 - [Network](docs/network.md) — Pi-hole wildcard DNS, Tailscale routing, Caddy TLS
 - [Services](docs/services.md) — Full service reference with configuration notes
