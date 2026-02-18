@@ -14,34 +14,36 @@
 ```mermaid
 graph TD
     %% Internet y Perímetro
-    Internet((Internet)) --- ISP[Router ISP - Modo Bridge/Passthru]
-    ISP --- Router[Router Dedicado - Control Total]
+    Internet(("Internet")) --- ISP["Router ISP - Modo Bridge/Passthru"]
+    ISP --- Router["Router Dedicado - Control Total"]
 
-    subgraph LAN [Red Local - LAN]
-        Router --- Pihole[LXC: Pi-hole + Unbound]
-        Router --- Switch[Switch / AP]
-    end
+    subgraph Proxmox_Node ["Servidor Proxmox"]
+        PVE["Hypervisor Proxmox"]
 
-    subgraph Proxmox_Node [Servidor Proxmox]
-        Switch --- PVE[Hypervisor Proxmox]
-        
-        subgraph LXC_Net [LXC: Network Services]
-            Pihole
-            TS[Tailscale - Acceso Remoto Seguro]
+        subgraph LXC_Net ["LXC: Network Services"]
+            Pihole["Pi-hole + Unbound"]
+            TS["Tailscale - Acceso Remoto Seguro"]
         end
 
-        subgraph VM_Debian [VM: Debian Trixie]
-            Docker[Docker Engine]
-            Docker --- Caddy[Caddy - Reverse Proxy]
-            Docker --- CS[CrowdSec - IPS/IDS]
-            Docker --- Apps[Resto de Apps: Immich, Filebrowser, etc.]
+        subgraph VM_Debian ["VM: Debian Trixie"]
+            Docker["Docker Engine"]
+            Docker --- Caddy["Caddy - Reverse Proxy"]
+            Docker --- CS["CrowdSec - IPS/IDS"]
+            Docker --- Apps["Resto de Apps"]
         end
     end
+
+    %% Conexiones de red
+    Router --- Switch["Switch / AP"]
+    Switch --- PVE
+    Router ---|"DNS"| Pihole
+
+    %% Acceso remoto
+    Internet ---|"VPN"| TS
 
     %% Flujo de DNS
-    Apps -.->|Consultas DNS| Pihole
-    Pihole -.->|Recursión| Unbound
-    
+    Apps -.->|"Consultas DNS"| Pihole
+
     %% Estilo
     style Router fill:#f96,stroke:#333,stroke-width:2px
     style Pihole fill:#4f4,stroke:#333
@@ -109,9 +111,10 @@ graph LR
     end
 
     %% Conexiones de API
-    OWUI <-->|"API Port 11434"| Ollama_svc
-    PX <-->|"API Port 11434"| Ollama_svc
-    
+    OWUI <-->|"API :11434"| Ollama_svc
+    PX <-->|"API :11434"| Ollama_svc
+    OWUI -->|"Image Gen API"| Comfy
+
     %% Acceso Usuario
     User(("Usuario")) -->|"Browser"| OWUI
     User -->|"Browser"| Comfy
