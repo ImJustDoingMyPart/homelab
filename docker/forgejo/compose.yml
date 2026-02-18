@@ -1,0 +1,26 @@
+services:
+  forgejo:
+    image: codeberg.org/forgejo/forgejo:10
+    container_name: forgejo
+    restart: unless-stopped
+    environment:
+      - USER_UID=${USER_UID}
+      - USER_GID=${USER_GID}
+    volumes:
+      - ./data:/data
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+    ports:
+      # - "3000:3000"
+      - 222:22
+    labels:
+      - homepage.group=Infraestructura
+      - homepage.name=Forgejo
+      - homepage.icon=gitea
+      - homepage.href=https://forgejo.lan
+      - homepage.description=Self-hosted Git Service
+    networks:
+      - caddy_net
+networks:
+  caddy_net:
+    external: true

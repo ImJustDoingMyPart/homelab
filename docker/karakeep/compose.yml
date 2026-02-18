@@ -1,0 +1,64 @@
+services:
+  web:
+    image: ghcr.io/karakeep-app/karakeep:latest
+    container_name: karakeep_web
+    restart: unless-stopped
+    volumes:
+      - ./data:/data
+    environment:
+      - MEILI_ADDR=http://meilisearch:7700
+      - BROWSER_WEB_URL=http://chrome:9222
+      - DATA_DIR=/data
+      - NEXTAUTH_URL=${NEXTAUTH_URL}
+      - NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
+      - MEILI_MASTER_KEY=${MEILI_MASTER_KEY}
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL}
+      - INFERENCE_TEXT_MODEL=${INFERENCE_TEXT_MODEL}
+      - INFERENCE_ENABLE_AUTO_TAGGING=true
+      - INFERENCE_ENABLE_AUTO_SUMMARIZATION=true
+      - INFERENCE_CONTEXT_LENGTH=4096
+      - INFERENCE_JOB_TIMEOUT_SEC=120
+    networks:
+      - caddy_net
+      - karakeep_backend
+    dns:
+      - 192.168.0.12 # Pi-hole
+      - 9.9.9.9 # Quad9
+    labels:
+      # Homepage
+      - homepage.group=Navegación
+      - homepage.name=Karakeep
+      - homepage.icon=karakeep
+      - homepage.href=https://karakeep.lan
+      - homepage.description=AI Bookmarker
+  chrome:
+    image: gcr.io/zenika-hub/alpine-chrome:124
+    container_name: karakeep_chrome
+    restart: unless-stopped
+    command:
+      - --no-sandbox
+      - --disable-gpu
+      - --disable-dev-shm-usage
+      - --remote-debugging-address=0.0.0.0
+      - --remote-debugging-port=9222
+      - --hide-scrollbars
+      - --user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64)
+        AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+    networks:
+      - karakeep_backend
+  meilisearch:
+    image: getmeili/meilisearch:v1.13.3
+    container_name: karakeep_meili
+    restart: unless-stopped
+    environment:
+      - MEILI_NO_ANALYTICS=true
+      - MEILI_MASTER_KEY=${MEILI_MASTER_KEY}
+    volumes:
+      - ./meili_data:/meili_data
+    networks:
+      - karakeep_backend
+networks:
+  karakeep_backend:
+    internal: true
+  caddy_net:
+    external: true

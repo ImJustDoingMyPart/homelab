@@ -1,0 +1,21 @@
+services:
+  comfyui:
+    image: yanwk/comfyui-boot:rocm6
+    container_name: comfyui-rocm
+    ports:
+      - "8188:8188"
+    devices:
+      - "/dev/kfd:/dev/kfd"
+      - "/dev/dri:/dev/dri"
+    security_opt:
+      - seccomp:unconfined # Ayuda con el acceso a hardware en algunas distros
+    volumes:
+      - ./storage:/root
+      - ./models:/root/ComfyUI/models
+      - ./input:/root/ComfyUI/input
+      - ./output:/root/ComfyUI/output
+      - ./workflows:/root/ComfyUI/user/default/workflows
+    environment:
+      - HSA_OVERRIDE_GFX_VERSION=10.3.0
+      - CLI_ARGS=--disable-xformers # xformers es mayormente para NVIDIA, mejor desactivarlo en AMD
+    restart: unless-stopped

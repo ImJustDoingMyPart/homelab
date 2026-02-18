@@ -1,0 +1,32 @@
+services:
+  watchtower:
+    image: containrrr/watchtower
+    container_name: watchtower
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - TZ=America/Argentina/Buenos_Aires
+      - WATCHTOWER_SCHEDULE=0 0 10 * * *
+      - WATCHTOWER_MONITOR_ONLY=false
+      - WATCHTOWER_NOTIFICATIONS=shoutrrr
+      - WATCHTOWER_NOTIFICATION_URL=${WATCHTOWER_NOTIFICATION_URL}
+      - WATCHTOWER_NOTIFICATION_TEMPLATE={{range
+        .}}{{.Message}}{{println}}{{end}}
+      - WATCHTOWER_HTTP_API_METRICS=true
+      - WATCHTOWER_HTTP_API_TOKEN=${WATCHTOWER_HTTP_API_TOKEN}
+      - DOCKER_API_VERSION=1.44
+    restart: unless-stopped
+    labels:
+      # Homepage (Widget only, no URL needed necessarily)
+      - homepage.group=Infraestructura
+      - homepage.name=Watchtower
+      - homepage.icon=watchtower
+      - homepage.description=Auto-updater
+      - homepage.widget.type=watchtower
+      - homepage.widget.url=http://watchtower:8080
+      - homepage.widget.key=${WATCHTOWER_HTTP_API_TOKEN}
+    networks:
+      - caddy_net
+networks:
+  caddy_net:
+    external: true

@@ -1,0 +1,114 @@
+services:
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    restart: unless-stopped
+    environment:
+      - OLLAMA_BASE_URL=http://192.168.0.30:11434
+      - DOCLING_SERVER_URL=http://192.168.0.30:5001
+      - ENABLE_WEB_SEARCH=true
+      - WEB_SEARCH_ENGINE=searxng
+      - SEARXNG_QUERY_URL=http://searxng:8080/search?q=<query>
+      - RAG_EMBEDDING_ENGINE=ollama
+      - RAG_EMBEDDING_MODEL=nomic-embed-text:latest
+      - RAG_OLLAMA_BASE_URL=http://192.168.0.30:11434
+      - RAG_FILE_MAX_COUNT=1
+      - AIOHTTP_CLIENT_TIMEOUT=1200
+      - WEB_LOADER_TIMEOUT=1200
+      - WEBUI_AUTH=true
+    volumes:
+      - ./openwebui/data:/app/backend/data
+      - /mnt/archivos/openwebui_uploads:/app/backend/data/uploads
+      - /mnt/archivos/RAG:/app/backend/data/docs
+    depends_on:
+      - searxng
+    labels:
+      # Homepage
+      - homepage.group=IA
+      - homepage.name=Open WebUI
+      - homepage.icon=open-webui
+      - homepage.href=https://openwebui.lan
+      - homepage.description=AI Chat Interface
+    networks:
+      - caddy_net
+      - ia_internal
+  perplexica:
+    image: itzcrazykns1337/perplexica
+    container_name: perplexica
+    restart: unless-stopped
+    environment:
+      - SEARXNG_API_URL=http://searxng:8080
+      - OLLAMA_API_URL=http://192.168.0.30:11434
+      - LLM_PROVIDER=ollama
+      - OLLAMA_MODEL=llama3.1
+      - EMBEDDING_PROVIDER=ollama
+      - EMBEDDING_MODEL=nomic-embed-text
+    volumes:
+      - ./perplexica/data:/home/perplexica/data
+    depends_on:
+      - searxng
+    labels:
+      # Homepage
+      - homepage.group=IA
+      - homepage.name=Perplexica
+      - homepage.icon=perplexica
+      - homepage.href=https://perplexica.lan
+      - homepage.description=AI Search Engine
+    networks:
+      - caddy_net
+      - ia_internal
+  searxng:
+    image: searxng/searxng:latest
+    container_name: searxng
+    restart: unless-stopped
+    volumes:
+      - ./searxng/config:/etc/searxng:rw
+    environment:
+      - SEARXNG_BASE_URL=https://searxng.lan/ # Updated to Caddy URL if exposed, or internal
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+    depends_on:
+      - redis
+    labels:
+      # Homepage
+      - homepage.group=Navegación
+      - homepage.name=SearXNG
+      - homepage.icon=searxng
+      - homepage.href=https://searxng.lan
+      - homepage.description=Metasearch Engine
+    networks:
+      - caddy_net
+      - ia_internal
+  redis:
+    image: redis:alpine
+    container_name: searxng-redis
+    restart: unless-stopped
+    command: redis-server --save "" --appendonly "no"
+    tmpfs:
+      - /var/lib/redis
+    cap_drop:
+      - ALL
+    cap_add:
+      - SETGID
+      - SETUID
+    networks:
+      - ia_internal
+  qdrant:
+    image: qdrant/qdrant:v1
+    container_name: qdrant
+    restart: unless-stopped
+    volumes:
+      - ./qdrant_data:/qdrant/storage
+      # ports:
+      # - "6333:6333"
+    networks:
+      - ia_internal
+networks:
+  ia_internal:
+    internal: true
+  caddy_net:
+    external: true

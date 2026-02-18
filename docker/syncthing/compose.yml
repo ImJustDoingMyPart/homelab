@@ -1,0 +1,32 @@
+services:
+  syncthing:
+    image: syncthing/syncthing:2
+    container_name: syncthing
+    hostname: syncthing
+    restart: unless-stopped
+    environment:
+      - PUID=${USER_UID}
+      - PGID=${USER_GID}
+      - TZ=${TZ}
+      - STGUIADDRESS=0.0.0.0:8384
+    volumes:
+      - ./config:/var/syncthing/config
+      - ./data:/var/syncthing # To capture HOME if needed, replacing named volume
+      - /mnt/archivos/documentos/vault:/data/vault
+    ports:
+      # - 8384:8384 # Web UI
+      - 22000:22000/tcp
+      - 22000:22000/udp
+      - 21027:21027/udp
+    labels:
+      # Homepage
+      - homepage.group=Archivos
+      - homepage.name=Syncthing
+      - homepage.icon=syncthing
+      - homepage.href=https://syncthing.lan
+      - homepage.description=File Sync
+    networks:
+      - caddy_net
+networks:
+  caddy_net:
+    external: true

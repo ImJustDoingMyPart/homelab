@@ -1,0 +1,52 @@
+# ============================================================
+# SECRETS — Never commit actual .env files
+# ============================================================
+.env
+*.env
+!*.env.example
+
+# ============================================================
+# PERSISTENT DATA — Docker volumes & bind mounts
+# ============================================================
+**/data/
+**/db/
+**/postgres/
+**/config/
+**/qdrant_data/
+**/meili_data/
+**/ollama_data/
+**/beszel_data/
+**/storage/
+**/models/
+**/input/
+**/output/
+**/workflows/
+**/openwebui/
+**/perplexica/
+**/searxng/
+**/jackett/
+**/mosquitto/
+**/icons/
+
+# Immich specific
+docker/immich/postgres/
+
+# Caddy TLS data
+docker/caddy-crowdsec/data/
+
+# ============================================================
+# KEYS & CERTIFICATES
+# ============================================================
+*.key
+*.pem
+*.crt
+*.p12
+
+# ============================================================
+# OS & EDITOR
+# ============================================================
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/

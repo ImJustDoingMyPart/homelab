@@ -1,0 +1,81 @@
+name: immich
+services:
+  immich-server:
+    container_name: immich_server
+    image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION:-release}
+    volumes:
+      - ${UPLOAD_LOCATION}:/usr/src/app/upload
+      - /mnt/archivos/multimedia/personal:/mnt/media/personal:ro
+      - /etc/localtime:/etc/localtime:ro
+    env_file:
+      - .env
+    ports:
+      - "2283:2283"
+    restart: always
+    labels:
+      # Homepage
+      - homepage.group=Archivos
+      - homepage.name=Immich
+      - homepage.icon=immich
+      - homepage.href=https://immich.lan
+      - homepage.description=Self-hosted Photos
+      - homepage.widget.type=immich
+      - homepage.widget.url=http://immich_server:2283
+      - homepage.widget.key=${HOMEPAGE_API_KEY}
+      - homepage.widget.version=2
+    networks:
+      - caddy_net
+      - immich_default
+    depends_on:
+      - redis
+      - database
+  immich-machine-learning:
+    container_name: immich_machine_learning
+    image: ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION:-release}
+    volumes:
+      - model-cache:/cache
+    env_file:
+      - .env
+    restart: always
+    networks:
+      - immich_default
+  redis:
+    container_name: immich_redis
+    image: redis:6.2-alpine
+    restart: always
+    networks:
+      - immich_default
+  database:
+    container_name: immich_postgres
+    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_DB: ${DB_DATABASE_NAME}
+      POSTGRES_INITDB_ARGS: --data-checksums
+    volumes:
+      - ./postgres:/var/lib/postgresql/data
+    restart: always
+    networks:
+      - immich_default
+  # Salvoxia - crea álbumes automáticos por estructura de carpetas
+  immich-folder-album-creator:
+    container_name: immich_album_creator
+    image: salvoxia/immich-folder-album-creator:latest
+    restart: unless-stopped
+    environment:
+      - API_URL=http://immich_server:2283/api
+      - API_KEY=${IMMICH_API_KEY}
+      - ROOT_PATH=/mnt/media/personal
+      - CRON_EXPRESSION=0 * * * *
+    depends_on:
+      - immich-server
+    networks:
+      - immich_default
+volumes:
+  model-cache: null
+networks:
+  immich_default:
+    internal: true
+  caddy_net:
+    external: true

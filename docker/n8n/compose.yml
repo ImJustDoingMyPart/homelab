@@ -1,0 +1,51 @@
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:stable
+    container_name: n8n
+    restart: unless-stopped
+    # ports:
+    # - "5678:5678"
+    environment:
+      - DB_TYPE=postgresdb
+      - DB_POSTGRESDB_HOST=postgres
+      - DB_POSTGRESDB_PORT=5432
+      - DB_POSTGRESDB_DATABASE=${POSTGRES_DB}
+      - DB_POSTGRESDB_USER=${POSTGRES_USER}
+      - DB_POSTGRESDB_PASSWORD=${POSTGRES_PASSWORD}
+      - N8N_HOST=n8n.lan
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=https
+      - NODE_ENV=production
+      - WEBHOOK_URL=https://n8n.lan/
+      - GENERIC_TIMEZONE=${TZ}
+    volumes:
+      - ./data:/home/node/.n8n
+    depends_on:
+      - postgres
+    labels:
+      # Homepage
+      - homepage.group=IA
+      - homepage.name=n8n
+      - homepage.icon=n8n
+      - homepage.href=https://n8n.lan
+      - homepage.description=Workflow Automation
+    networks:
+      - caddy_net
+      - n8n_internal
+  postgres:
+    image: postgres:16
+    container_name: n8n-postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+    volumes:
+      - ./db:/var/lib/postgresql/data
+    networks:
+      - n8n_internal
+networks:
+  n8n_internal:
+    internal: true
+  caddy_net:
+    external: true

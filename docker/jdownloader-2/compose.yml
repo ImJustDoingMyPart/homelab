@@ -1,0 +1,29 @@
+services:
+  jdownloader-2:
+    image: jlesage/jdownloader-2
+    container_name: jdownloader-2
+    restart: unless-stopped
+    environment:
+      - USER_ID=${USER_UID}
+      - GROUP_ID=${USER_GID}
+      - TZ=${TZ}
+      - DISPLAY_WIDTH=1280
+      - DISPLAY_HEIGHT=720
+      - KEEP_APP_RUNNING=1
+      - VNC_LISTENING_PORT=5900
+      - WEB_LISTENING_PORT=5800
+    volumes:
+      - ./config:/config
+      - /mnt/juegos_software/juegos:/output
+    labels:
+      # Homepage
+      - homepage.group=Descargas
+      - homepage.name=JDownloader 2
+      - homepage.icon=jdownloader
+      - homepage.href=https://jdownloader.lan
+      - homepage.description=Download Manager
+    networks:
+      - caddy_net
+networks:
+  caddy_net:
+    external: true

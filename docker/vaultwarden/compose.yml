@@ -1,0 +1,23 @@
+services:
+  vaultwarden:
+    image: vaultwarden/server:latest
+    container_name: vaultwarden
+    restart: unless-stopped
+    environment:
+      - DOMAIN=https://vaultwarden.lan
+      - SIGNUPS_ALLOWED=${SIGNUPS_ALLOWED}
+      - ADMIN_TOKEN=${ADMIN_TOKEN}
+    volumes:
+      - ./data:/data
+    labels:
+      # Homepage
+      - homepage.group=Navegación
+      - homepage.name=Vaultwarden
+      - homepage.icon=bitwarden
+      - homepage.href=https://vaultwarden.lan
+      - homepage.description=Password Manager
+    networks:
+      - caddy_net
+networks:
+  caddy_net:
+    external: true
