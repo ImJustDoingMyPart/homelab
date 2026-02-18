@@ -4,7 +4,7 @@ services:
     container_name: immich_server
     image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION:-release}
     volumes:
-      - ${UPLOAD_LOCATION}:/usr/src/app/upload
+      - ${UPLOAD_LOCATION:-./data}:/usr/src/app/upload
       - /mnt/archivos/multimedia/personal:/mnt/media/personal:ro
       - /etc/localtime:/etc/localtime:ro
     env_file:

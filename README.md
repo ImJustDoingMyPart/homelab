@@ -147,7 +147,35 @@ Caddy resolves backends by Docker container name (e.g., `reverse_proxy immich_se
 
 ---
 
+
+## Engineering Decisions
+
+### Why Docker Compose vs Kubernetes?
+Kubernetes is the industry standard, but for a single server, **Docker Compose** is much easier to maintain. I don't need the extra complexity of K8s because I don't have hundreds of servers or need auto-scaling. I prefer stability and simplicity.
+
+### Why Caddy vs Nginx?
+I chose Caddy because it handles **HTTPS automatically**. With Nginx, I would need to configure Certbot separately and write longer config files. Caddy does the same job with just a few lines.
+
+### Why Tailscale?
+Tailscale lets me access my services securely from anywhere **without opening ports** on my router. It is safer than exposing a traditional VPN server to the internet.
+
+---
+
+## Future Roadmap
+
+- [ ] **Automate Installation**:  
+  Currently, I install everything manually. I would like to learn **Ansible** to script the setup in case I need to reformat.
+
+- [ ] **Cloud Backups**:  
+  My data is on local disks, but I want to set up automatic encrypted backups to the cloud (like Backblaze) to follow the 3-2-1 rule.
+
+- [ ] **Secrets Management**:  
+  Move passwords from `.env` files to a more secure solution in the future.
+
+---
+
 ## Stack
+
 
 ![Linux](https://img.shields.io/badge/Linux-CachyOS%20%2B%20Debian-blue?logo=linux)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker)
