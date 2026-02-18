@@ -71,67 +71,73 @@ graph TB
 
 | Service | Description | URL |
 |---------|-------------|-----|
-| [Open WebUI](https://github.com/open-webui/open-webui) | Chat interface with RAG, web search, multi-model | `openwebui.lan` |
-| [Perplexica](https://github.com/ItzCrazyKns/Perplexica) | AI-powered search engine | `perplexica.lan` |
-| [SearXNG](https://github.com/searxng/searxng) | Privacy-respecting metasearch engine | `searxng.lan` |
-| [Qdrant](https://github.com/qdrant/qdrant) | Vector database for embeddings | internal |
-| [Ollama](https://github.com/ollama/ollama) | LLM inference — AMD ROCm (local client) | `:11434` |
-| [ComfyUI](https://github.com/comfyanonymous/ComfyUI) | Stable Diffusion — AMD ROCm6 (local client) | `:8188` |
+| [Open WebUI](https://github.com/open-webui/open-webui) | Local ChatGPT/Claude alternative — LLM chat with RAG pipelines, web search, and document Q&A | `openwebui.lan` |
+| [Perplexica](https://github.com/ItzCrazyKns/Perplexica) | Local Perplexity AI alternative — AI-powered answers with cited sources, fully private | `perplexica.lan` |
+| [SearXNG](https://github.com/searxng/searxng) | Private Google alternative — aggregates 70+ search engines with zero tracking or profiling | `searxng.lan` |
+| [Qdrant](https://github.com/qdrant/qdrant) | Vector database powering semantic search and RAG embeddings for Open WebUI | internal |
+| [Ollama](https://github.com/ollama/ollama) | Local LLM inference runtime — serves models to the entire LAN via AMD ROCm GPU | `:11434` |
+| [ComfyUI](https://github.com/comfyanonymous/ComfyUI) | Local Midjourney/DALL-E alternative — Stable Diffusion node editor running on AMD GPU | `:8188` |
 
 ### Media
 
 | Service | Description | URL |
 |---------|-------------|-----|
-| [Immich](https://github.com/immich-app/immich) | Self-hosted Google Photos alternative | `immich.lan` |
-| [Frigate](https://github.com/blakeblackshear/frigate) | NVR with real-time object detection | `frigate.lan` |
+| [Immich](https://github.com/immich-app/immich) | Google Photos replacement — automatic phone backup with ML face recognition, CLIP search, and auto-albums | `immich.lan` |
+| [Frigate](https://github.com/blakeblackshear/frigate) | Replaces cloud NVR subscriptions (Nest/Ring/Arlo) — local AI object detection on security cameras, footage never leaves the network | `frigate.lan` |
 
 ### Streaming
 
 | Service | Description | URL |
 |---------|-------------|-----|
-| [Comet](https://github.com/g0ldyy/comet) | Stremio addon with debrid support | `comet.lan` |
-| [Jackett](https://github.com/Jackett/Jackett) | Torrent indexer aggregator | `jackett.lan` |
-| [JDownloader 2](https://jdownloader.org/) | Download manager | `jdownloader.lan` |
+| [Comet](https://github.com/g0ldyy/comet) | Self-hosted Stremio addon backend for media discovery and debrid integration | `comet.lan` |
+| [Jackett](https://github.com/Jackett/Jackett) | Unified content indexer aggregator with Cloudflare bypass support | `jackett.lan` |
+| [JDownloader 2](https://jdownloader.org/) | Multi-source download manager with link decryption and browser extension support | `jdownloader.lan` |
 
 ### Tools
 
 | Service | Description | URL |
 |---------|-------------|-----|
-| [Vaultwarden](https://github.com/dani-garcia/vaultwarden) | Bitwarden-compatible password manager | `vaultwarden.lan` |
-| [n8n](https://github.com/n8n-io/n8n) | Workflow automation | `n8n.lan` |
-| [Forgejo](https://forgejo.org/) | Self-hosted Git service | `forgejo.lan` |
-| [Syncthing](https://syncthing.net/) | Continuous file synchronization | `syncthing.lan` |
-| [Karakeep](https://github.com/karakeep-app/karakeep) | AI-powered bookmark manager | `karakeep.lan` |
-| [Homepage](https://github.com/gethomepage/homepage) | Service dashboard | `homepage.lan` |
+| [Vaultwarden](https://github.com/dani-garcia/vaultwarden) | 1Password/LastPass replacement — self-hosted Bitwarden-compatible server, full client support | `vaultwarden.lan` |
+| [n8n](https://github.com/n8n-io/n8n) | Zapier/Make replacement — visual workflow automation with 400+ integrations, no subscription | `n8n.lan` |
+| [Forgejo](https://forgejo.org/) | GitHub alternative — self-hosted Git forge with issues, pull requests, and CI/CD | `forgejo.lan` |
+| [Syncthing](https://syncthing.net/) | Dropbox/Google Drive alternative — decentralized P2P file sync across devices, no cloud intermediary | `syncthing.lan` |
+| [Karakeep](https://github.com/karakeep-app/karakeep) | Pocket/Raindrop replacement — AI-powered bookmarks with full-page snapshots and automatic tagging via Ollama | `karakeep.lan` |
+| [Homepage](https://github.com/gethomepage/homepage) | Unified dashboard with live status widgets for all services | `homepage.lan` |
 
 ### Infrastructure
 
 | Service | Description | URL |
 |---------|-------------|-----|
-| [Caddy](https://caddyserver.com/) | Reverse proxy with internal TLS CA | — |
-| [CrowdSec](https://www.crowdsec.net/) | Collaborative WAF/IPS | — |
-| [Watchtower](https://github.com/containrrr/watchtower) | Automated container updates | — |
-| [Beszel](https://github.com/henrygd/beszel) | Lightweight server monitoring | `beszel.lan` |
-| [Dozzle](https://dozzle.dev/) | Real-time Docker log viewer | `dozzle.lan` |
-| [Dockge](https://github.com/louislam/dockge) | Docker Compose stack manager | `dockge.lan` |
-| [Pi-hole](https://pi-hole.net/) | Network-wide DNS + ad blocker | `pihole.lan` |
-| [Samba](https://www.samba.org/) | SMB network shares | — |
+| [Caddy](https://caddyserver.com/) | Reverse proxy with internal TLS CA — HTTPS for every service without Let's Encrypt or port 443 exposure | — |
+| [CrowdSec](https://www.crowdsec.net/) | Collaborative WAF/IPS — blocks known bad actors using community threat intelligence feeds | — |
+| [Watchtower](https://github.com/containrrr/watchtower) | Keeps all containers up to date automatically with Telegram notifications on each update | — |
+| [Beszel](https://github.com/henrygd/beszel) | Lightweight Datadog/Grafana Cloud alternative — CPU, RAM, disk, and Docker container monitoring | `beszel.lan` |
+| [Dozzle](https://dozzle.dev/) | Real-time Docker log viewer — Papertrail alternative for local container log tailing | `dozzle.lan` |
+| [Dockge](https://github.com/louislam/dockge) | Web UI for managing all Docker Compose stacks from a single interface | `dockge.lan` |
+| [Pi-hole](https://pi-hole.net/) | Blocks ads and trackers at the DNS level for every device on the network — phones, smart TVs, consoles — no per-device setup | `pihole.lan` |
+| [Samba](https://www.samba.org/) | SMB file shares accessible on LAN; combined with Tailscale, acts as a self-hosted Google Drive accessible from anywhere | — |
 
 ---
 
 ## Technical Highlights
 
+**No cloud subscriptions — everything runs locally**
+The entire stack replaces a collection of paid cloud services: Google Photos (Immich), Google Drive (Samba + Syncthing), ChatGPT/Claude (Ollama + Open WebUI), 1Password (Vaultwarden), Zapier (n8n), GitHub (Forgejo), Perplexity AI (Perplexica), Pocket (Karakeep), Nest/Ring (Frigate). Data stays on local hardware under full personal control.
+
 **GPU-accelerated local AI**
 Ollama and ComfyUI run on a CachyOS desktop with AMD RX 6700 XT using ROCm. Open WebUI connects over LAN for RAG pipelines with `nomic-embed-text` embeddings and Qdrant vector storage. `HSA_OVERRIDE_GFX_VERSION=10.3.0` patches GFX compatibility for RDNA2.
 
-**Zero-trust remote access via Tailscale**
-Pi-hole LXC acts as Tailscale subnet router (192.168.0.0/24), exit node, and tailnet DNS server. All `*.lan` domains resolve correctly over VPN without any changes to remote clients.
+**Remote access without a cloud middleman**
+Samba shares and all `*.lan` services are reachable from anywhere via Tailscale, which routes traffic through the home network rather than a third-party VPN server. Pi-hole handles DNS for the tailnet, so `*.lan` domains resolve the same way locally and remotely.
+
+**Security cameras without cloud exposure**
+Frigate processes camera feeds locally using AI object detection (people, vehicles, animals). Footage is stored on local disks and never uploaded to any cloud service — unlike Nest, Ring, or Arlo which require subscriptions and send video to vendor servers.
 
 **Centralized TLS termination**
-Caddy runs an internal PKI (`tls internal`) issuing self-signed certs for all `*.lan` domains. Zero manual cert management. CrowdSec Bouncer provides WAF capabilities at the proxy layer.
+Caddy runs an internal PKI (`tls internal`) issuing self-signed certs for all `*.lan` domains. Zero manual cert management. CrowdSec Bouncer provides WAF capabilities using community threat intelligence at the proxy layer.
 
 **Docker network isolation**
-Each stack uses a dedicated `internal: true` backend network (e.g., `ia_internal`, `immich_default`). Only the web-facing container joins `caddy_net`. Backends are never reachable from the proxy or other stacks.
+Each stack uses a dedicated `internal: true` backend network (e.g., `ia_internal`, `immich_default`). Only the web-facing container joins `caddy_net`. Databases, caches, and workers are never reachable from outside their stack.
 
 **Automated updates with notifications**
 Watchtower checks for new images daily at 10:00 AM and sends Telegram notifications on updates. All containers use pinned or stable tags; `latest` only where upstream doesn't provide alternatives.
