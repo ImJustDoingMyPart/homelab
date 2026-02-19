@@ -1,4 +1,4 @@
-> **AI Disclosure:** Este setup fue construído y parcialmente documentado con una gran asistencia de herramientas de IA (Gemini, Claude, modelos locales vía Ollama).
+> **AI Disclosure:** Este setup fue construído y parcialmente documentado con una gran asistencia de herramientas de IA (Gemini, modelos locales vía Ollama).
 
 > 🌐 **[English](README.md)** · **Español**
 
@@ -12,6 +12,8 @@
 ![AMD](https://img.shields.io/badge/AMD-ROCm%20GPU-ED1C24?logo=amd)
 ![Ollama](https://img.shields.io/badge/Ollama-LLM%20Inference-000000)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python)
+![Restic](https://img.shields.io/badge/Restic-Backups-00b4d8)
+![Backblaze](https://img.shields.io/badge/Backblaze-B2%20Cloud-E21B29)
 
 ```mermaid
 graph TD
@@ -32,6 +34,7 @@ graph TD
             Docker --- Caddy["Caddy - Reverse Proxy"]
             Docker --- CS["CrowdSec - IPS/IDS"]
             Docker --- Apps["Resto de Apps"]
+            Restic["Restic - Backups Cifrados"]
         end
     end
 
@@ -46,11 +49,17 @@ graph TD
     %% Flujo de DNS
     Apps -.->|"Consultas DNS"| Pihole
 
+    %% Destinos de backup
+    Restic -.->|"Copia Local"| WS["Workstation"]
+    Restic -.->|"Copia Offsite"| B2[("Backblaze B2")]
+
     %% Estilo
     style Router fill:#f96,stroke:#333,stroke-width:2px
     style Pihole fill:#4f4,stroke:#333
     style Caddy fill:#44f,color:#fff
     style CS fill:#f44,color:#fff
+    style Restic fill:#00b4d8,color:#fff
+    style B2 fill:#e21b29,color:#fff
 ```
 
 ---
@@ -66,6 +75,7 @@ graph TD
 | [Tailscale](https://tailscale.com/) | VPN sin configuración — acceso remoto seguro a todos los servicios desde cualquier lugar | Acceso remoto |
 | [Caddy](https://caddyserver.com/) | Proxy inverso con CA TLS interna — HTTPS y URLs cómodas (en vez de IP:puerto) para cada servicio sin Let's Encrypt ni exposición del puerto 443 | Red, Proxy inverso |
 | [CrowdSec](https://www.crowdsec.net/) | WAF/IPS colaborativo — bloquea actores maliciosos conocidos utilizando feeds de inteligencia de amenazas de la comunidad | Seguridad |
+| [Restic](https://restic.net/) + [Backblaze B2](https://www.backblaze.com/cloud-storage) | Backups cifrados y deduplicados siguiendo una estrategia 3-2-1 — los datos se respaldan en la workstation local y en Backblaze B2 (nube offsite). Corre a nivel de sistema mediante tareas programadas | Backups |
 | [Watchtower](https://github.com/containrrr/watchtower) | Mantiene todos los contenedores actualizados automáticamente con notificaciones de Telegram en cada actualización | Actualizaciones |
 | [Forgejo](https://forgejo.org/) | Alternativa a GitHub — forge de Git autoalojada con issues, pull requests y CI/CD | Git |
 | [Beszel](https://github.com/henrygd/beszel) | Alternativa ligera a Datadog/Grafana Cloud — monitoreo de CPU, RAM, disco y contenedores Docker | Monitoreo |
@@ -147,6 +157,9 @@ graph LR
 **Sin suscripciones a la nube, todo corre local**
 Todo el stack reemplaza o complementa servicios que requieren suscripciones a partir de cierto punto: Google Photos (Immich), Google Drive (Samba + Syncthing), ChatGPT/Claude (Ollama + Open WebUI), 1Password (Vaultwarden), Zapier (n8n), GitHub (Forgejo), Perplexity AI (Perplexica), Pocket (Karakeep), Nest/Ring (Frigate). Los datos de estos también se mantienen locales bajo mi control.
 
+**Estrategia de backup 3-2-1**
+Restic gestiona backups cifrados y deduplicados a nivel de sistema. Cada tarea de backup escribe en dos destinos: la workstation personal (copia local) y Backblaze B2 (copia offsite en la nube). Esto garantiza que los datos sobrevivan a fallos de hardware, borrado accidental o ransomware — sin depender de una única ubicación de almacenamiento.
+
 **IA acelerada por GPU**
 Ollama y ComfyUI corren en mi computadora de uso personal, que tiene una RX 6700 XT con soporte ROCm (I use arch btw). Open WebUI se conecta por LAN con estas instancias.
 
@@ -161,6 +174,9 @@ Cada stack utiliza una red backend dedicada (`internal: true`) (e.g., `ia_intern
 
 **Actualizaciones automáticas con notificaciones**
 Watchtower verifica diariamente las imágenes a las 10:00 AM y envía notificaciones de Telegram en caso de actualizaciones. Todos los contenedores usan etiquetas fijas o estables; `latest` solo donde no proporciona alternativas upstream.
+
+**Backups cifrados offsite**
+Restic cifra todos los datos de backup en reposo. Backblaze B2 provee redundancia geográfica a ~$6/TB/mes — mucho más económico que los servicios de backup en la nube tradicionales, asegurando que exista una copia offsite en caso de desastre local.
 
 **Descubrimiento de servicios basado en DNS**
 Caddy resuelve backends por nombre de contenedor Docker (e.g., `reverse_proxy immich_server:2283`). No IP codificadas para servicios internos. Pi-hole wildcard `address=/.dominio/192.168.0.11` enruta todo `*.dominio` a Caddy.
