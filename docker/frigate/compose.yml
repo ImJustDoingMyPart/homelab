@@ -2,8 +2,12 @@ services:
   frigate:
     image: ghcr.io/blakeblackshear/frigate:stable
     container_name: frigate
+    profiles: ["manual"]
     restart: unless-stopped
-    shm_size: "128mb"
+    # Los buffers de frames van en /dev/shm y escalan con la resolucion de deteccion.
+    # Con detect a 720p, Frigate pide >=146mb; 128mb hacia que se quedara sin frames
+    # (fps=0, "Unable to read frames") aunque la grabacion siguiera saliendo bien.
+    shm_size: "256mb"
     ports:
       # - "5000:5000"
       - "8554:8554"
@@ -12,22 +16,13 @@ services:
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - ./config:/config
-      - /mnt/archivos/frigate_media:/media/frigate
+      - /mnt/archivos/appdata/frigate_media:/media/frigate
       - type: tmpfs
         target: /tmp/cache
         tmpfs:
           size: 1000000000
     depends_on:
       - mosquitto
-    labels:
-        # Homepage
-        - homepage.group=NVR
-        - homepage.name=Frigate
-        - homepage.icon=frigate
-        - homepage.href=https://frigate.lan
-        - homepage.description=NVR with Object Detection
-        - homepage.widget.type=frigate
-        - homepage.widget.url=http://frigate:5000
     networks:
       - caddy_net
       - frigate_internal
@@ -35,6 +30,7 @@ services:
   mosquitto:
     image: eclipse-mosquitto:2
     container_name: mosquitto
+    profiles: ["manual"]
     restart: unless-stopped
     volumes:
       - ./mosquitto/config:/mosquitto/config
@@ -42,6 +38,37 @@ services:
       - ./mosquitto/log:/mosquitto/log
     networks:
       - frigate_internal
+
+  # Sin profile: corre siempre. Es quien enciende/apaga el profile "manual"
+  # segun la camara este enchufada o no.
+  camera-watch:
+    image: docker:cli
+    container_name: frigate-camera-watch
+    restart: unless-stopped
+    command: ["sh", "/home/anon/docker/frigate/camera-watch.sh"]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Misma ruta adentro que afuera: los volumenes relativos de este compose
+      # (./config) los resuelve el daemon contra el host, no contra el contenedor.
+      - /home/anon/docker/frigate:/home/anon/docker/frigate:ro
+    working_dir: /home/anon/docker/frigate
+
+  frigate-notify:
+    image: ghcr.io/0x2142/frigate-notify:latest
+    container_name: frigate-notify
+    profiles: ["manual"]
+    restart: unless-stopped
+    volumes:
+      # Sin esto la imagen (scratch, sin zoneinfo) corre en UTC y las alertas
+      # llegaban con la hora corrida: Go usa /etc/localtime si no hay TZ.
+      #   https://pkg.go.dev/time#Local
+      - /etc/localtime:/etc/localtime:ro
+      - ./frigate-notify/config.yml:/app/config.yml:ro
+    depends_on:
+      - mosquitto
+    networks:
+      - frigate_internal
+      - caddy_net
 
 networks:
   caddy_net:

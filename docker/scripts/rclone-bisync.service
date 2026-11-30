@@ -1,0 +1,23 @@
+[Unit]
+Description=rclone bisync Google Drive (via contenedor rclone/rclone:latest)
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=anon
+ExecStart=/usr/bin/docker run --rm --name rclone-bisync \
+    --user 1000:1000 -e HOME=/home/anon \
+    -v /home/anon/.config/rclone:/home/anon/.config/rclone \
+    -v /home/anon/.cache/rclone:/home/anon/.cache/rclone \
+    -v /mnt/archivos/archivo/documentos/personal:/mnt/archivos/archivo/documentos/personal \
+    rclone/rclone:latest \
+    bisync gdrive:personal /mnt/archivos/archivo/documentos/personal \
+    --config /home/anon/.config/rclone/rclone.conf \
+    --filters-file /home/anon/.config/rclone/bisync-filters.txt \
+    --check-access \
+    --conflict-resolve newer --conflict-loser num --conflict-suffix sync-conflict \
+    --resilient --recover
+Nice=10
+IOSchedulingClass=idle

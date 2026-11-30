@@ -12,19 +12,19 @@ services:
     volumes:
       - ./config:/var/syncthing/config
       - ./data:/var/syncthing # To capture HOME if needed, replacing named volume
-      - /mnt/archivos/documentos/vault:/data/vault
+      - /mnt/archivos/workspace:/data/workspace
     ports:
       # - 8384:8384 # Web UI
       - 22000:22000/tcp
       - 22000:22000/udp
       - 21027:21027/udp
     labels:
-      # Homepage
-      - homepage.group=Archivos
-      - homepage.name=Syncthing
-      - homepage.icon=syncthing
-      - homepage.href=https://syncthing.lan
-      - homepage.description=File Sync
+      # Maestro
+      - maestro.group=Archivos
+      - maestro.name=Syncthing
+      - maestro.icon=syncthing
+      - maestro.url=https://syncthing.example.duckdns.org
+      - maestro.description=File Sync
     networks:
       - caddy_net
 networks:

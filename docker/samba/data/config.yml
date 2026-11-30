@@ -1,0 +1,61 @@
+auth:
+  - user: anon
+    group: smb_media
+    uid: 1000
+    gid: 101
+    password_file: /run/secrets/smb_password
+
+  - user: familiar
+    group: smb_media
+    uid: 1001
+    gid: 101
+    password_file: /run/secrets/smb_password_familiar
+
+  - user: invitado
+    group: smb_media
+    uid: 1002
+    gid: 101
+    password_file: /run/secrets/smb_password_invitado
+
+global:
+  - "min protocol = SMB2"
+  - "server string = debian-vm"
+  - "workgroup = WORKGROUP"
+
+share:
+  - name: Archivos
+    path: /mnt/archivos
+    browsable: yes
+    readonly: no
+    guestok: no
+    validusers: anon
+    writelist: anon
+    create mask: "0664"
+    directory mask: "0775"
+
+  - name: Juegos
+    path: /mnt/juegos_software
+    browsable: yes
+    readonly: no
+    guestok: no
+    validusers: anon
+    writelist: anon
+    create mask: "0664"
+    directory mask: "0775"
+
+  - name: Familiar
+    path: /mnt/archivos/archivo/familiar
+    browsable: no
+    readonly: no
+    guestok: no
+    validusers: familiar
+    writelist: familiar
+
+  - name: Instaladores
+    path: /mnt/juegos_software
+    browsable: no
+    readonly: yes
+    guestok: no
+    validusers: invitado
+    options:
+      - "acl allow execute always = yes"

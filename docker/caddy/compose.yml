@@ -1,0 +1,30 @@
+services:
+  caddy:
+    build:
+      context: .
+      dockerfile: Dockerfile.caddy
+    container_name: caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./data:/data
+      - caddy_logs:/var/log/caddy
+    env_file:
+      - .env
+    networks:
+      - caddy_net
+    labels:
+      - maestro.group=Red
+      - maestro.name=Caddy
+      - maestro.icon=caddy
+      - maestro.description=Reverse Proxy
+
+volumes:
+  caddy_logs:
+
+networks:
+  caddy_net:
+    external: true

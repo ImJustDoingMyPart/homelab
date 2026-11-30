@@ -1,0 +1,59 @@
+# Avisos a Telegram cuando un servicio se cae y cuando vuelve: el mismo
+# bot y chat que notify.sh. Token y chat en el .env.
+telegram:
+  token: ${MAESTRO_TELEGRAM_TOKEN}
+  chat: ${MAESTRO_TELEGRAM_CHAT}
+
+# Para el link "Ver en Maestro" de los avisos.
+public_url: https://maestro.example.duckdns.org
+
+# Hosts con agent. Los servicios de Docker se descubren solos.
+hosts:
+  vm:
+    agent: http://192.168.0.11:9101
+    token: ${MAESTRO_TOKEN_VM}
+  adguard:
+    agent: http://192.168.0.12:9101
+    token: ${MAESTRO_TOKEN_ADGUARD}
+  pve:
+    agent: http://192.168.0.10:9101
+    token: ${MAESTRO_TOKEN_PVE}
+
+# Los checks HTTP corren en el hub, que está en caddy_net, así
+# que los nombres de los contenedores resuelven por el DNS de Docker.
+services:
+  # Restic: el estado de su timer (cómo terminó la última corrida) más el
+  # push que manda backup.sh al terminar (MAESTRO_PUSH_URL en
+  # /etc/restic/b2.env, con status=up o status=down). Corre
+  # cada 3 días: si no llega en 96 h, cae.
+  restic:
+    name: Restic Backups
+    host: vm
+    unit: restic-backup.timer
+    check: { push: "${MAESTRO_PUSH_RESTIC}", interval: 96h }
+  # AdGuard: que el proceso corra y que responda por DNS.
+  adguard:
+    name: AdGuard Home
+    url: https://adguard.example.duckdns.org
+    host: adguard
+    unit: AdGuardHome.service
+    check: { dns: adguard.example.duckdns.org, resolver: 192.168.0.12 }
+
+  caddy/caddy:                 { check: { http: "http://caddy:2019/config/" } }
+  immich/immich-server:        { check: { http: "http://immich_server:2283" } }
+  syncthing/syncthing:         { check: { http: "http://syncthing:8384" } }
+  jdownloader-2/jdownloader-2: { check: { http: "http://jdownloader-2:5800" } }
+  jellyfin/jellyfin:           { url: "https://jellyfin.example.duckdns.org", check: { http: "http://jellyfin:8096/health" } }
+  qbittorrent/qbittorrent:     { url: "https://qbittorrent.example.duckdns.org" }
+  frigate/frigate:             { alert: false, check: { http: "http://frigate:5000" } }
+
+  # El acceso a Proxmox. Sin aviso: su estado real
+  # está en Hardware.
+  proxmox:
+    name: Proxmox
+    group: Infraestructura
+    icon: proxmox
+    url: https://proxmox.example.duckdns.org
+    description: Hipervisor
+    alert: false
+    check: { tcp: "192.168.0.10:8006" }

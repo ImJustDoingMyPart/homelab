@@ -1,0 +1,93 @@
+# Maestro Monitor: panel de servicios. Código: github.com/ImJustDoingMyPart/maestro.
+#
+# Las imágenes se arman en la PC (`docker build` en el repo) y se traen con
+# `docker save | ssh debian-vm docker load`: no se bajan de ningún registry,
+# por eso pull_policy: never y el stack está en update-exclude.conf.
+#
+# El agent lee contenedores y logs, y con --stacks-dir edita el compose.yml
+# y el .env de los stacks de ~/docker y corre up/down/restart/pull (pestaña
+# Compose). Cada guardado es un commit local en este repo, sin push.
+#
+# Primer usuario (pide la contraseña):
+#   docker compose run --rm hub passwd --db /data/maestro.db --user <usuario>
+
+services:
+  hub:
+    image: maestro:${MAESTRO_VERSION:?falta en .env}
+    pull_policy: never
+    container_name: maestro
+    restart: unless-stopped
+    # Sin socket de Docker: el hub solo le pide datos al agent. Caddy lo
+    # publica en maestro.{$DOMAIN}; no expone puertos.
+    command: ["serve", "--listen", "0.0.0.0:8090", "--config", "/config/maestro.yaml", "--db", "/data/maestro.db"]
+    environment:
+      MAESTRO_TOKEN_VM: ${MAESTRO_AGENT_TOKEN:?falta en .env}
+      MAESTRO_TOKEN_ADGUARD: ${MAESTRO_TOKEN_ADGUARD:?falta en .env}
+      MAESTRO_TOKEN_PVE: ${MAESTRO_TOKEN_PVE:?falta en .env}
+      # Avisos a Telegram (telegram: en maestro.yaml).
+      MAESTRO_TELEGRAM_TOKEN: ${MAESTRO_TELEGRAM_TOKEN:?falta en .env}
+      MAESTRO_TELEGRAM_CHAT: ${MAESTRO_TELEGRAM_CHAT:?falta en .env}
+      # Token del push de Restic (backup.sh lo llama al terminar, en
+      # MAESTRO_PUSH_URL de /etc/restic/b2.env).
+      MAESTRO_PUSH_RESTIC: ${MAESTRO_PUSH_RESTIC:?falta en .env}
+      # La hora de los avisos: sin TZ, el contenedor está en UTC.
+      TZ: America/Argentina/Buenos_Aires
+    # uid de anon: la base queda en ./data con su dueño y la respalda Restic.
+    user: "1000:1000"
+    volumes:
+      - ./maestro.yaml:/config/maestro.yaml:ro
+      - ./data:/data
+    tmpfs:
+      - /tmp
+    networks:
+      - caddy_net
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  agent:
+    image: maestro-agent:${MAESTRO_VERSION:?falta en .env}
+    pull_policy: never
+    container_name: maestro-agent
+    restart: unless-stopped
+    # Red del host: el hub llega por la IP LAN. Lo protege el token.
+    network_mode: host
+    command:
+      - agent
+      - --listen=192.168.0.11:9101
+      - --stacks-dir=/home/anon/docker
+      - --git-author=anon <rrf.data@proton.me>
+      - --hostfs=/hostfs
+    environment:
+      MAESTRO_AGENT_TOKEN: ${MAESTRO_AGENT_TOKEN:?falta en .env}
+    # Con el uid de anon, para que los archivos que escribe y los commits
+    # queden como suyos, y el grupo docker del host (getent group docker)
+    # para el socket.
+    user: "1000:1000"
+    # 999 es systemd-journal: para leer el journal de las unidades con
+    # el journalctl del host (--hostfs).
+    group_add:
+      - "989"
+      - "999"
+    volumes:
+      # ":ro" no limita la API: quien habla con el socket es root en el host,
+      # y este agent levanta y baja stacks.
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # En la misma ruta que en el host: los labels de compose dicen dónde
+      # está cada compose.yml con la ruta del host, y docker compose le pasa
+      # al daemon las rutas de los bind mounts tal cual.
+      - /home/anon/docker:/home/anon/docker
+      # Unidades y timers de systemd (Descubiertos): el bus del sistema
+      # deja leerlos sin ser root.
+      - /run/dbus/system_bus_socket:/run/dbus/system_bus_socket:ro
+      # La raíz del host, de solo lectura, para el espacio de los discos.
+      - /:/hostfs:ro
+    tmpfs:
+      - /tmp    # HOME y DOCKER_CONFIG de la imagen
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+networks:
+  caddy_net:
+    external: true

@@ -1,0 +1,24 @@
+# Entreno: PWA estática (código en ~/workspace/entreno de la PC; esto es solo el build).
+# Los datos de entrenamiento viven en el navegador de cada dispositivo: el server no guarda nada.
+# El build llega a ./site con `npm run deploy` desde la PC (rsync), y ./site no se versiona.
+services:
+  entreno:
+    image: caddy:2-alpine
+    container_name: entreno
+    restart: unless-stopped
+    # Sin compresión acá: la hace el Caddy de ingreso (snippet base_config).
+    command: caddy file-server --root /srv --listen :80 --no-compress
+    volumes:
+      - ./site:/srv:ro
+    labels:
+      - maestro.group=Navegación
+      - maestro.name=Entreno
+      - maestro.icon=mdi-dumbbell
+      - maestro.url=https://entreno.example.duckdns.org
+      - maestro.description=Programación y registro de fuerza
+    networks:
+      - caddy_net
+
+networks:
+  caddy_net:
+    external: true

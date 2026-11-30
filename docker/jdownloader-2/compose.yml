@@ -14,14 +14,15 @@ services:
       - WEB_LISTENING_PORT=5800
     volumes:
       - ./config:/config
-      - /mnt/juegos_software/juegos:/output
+      - /mnt/juegos_software/juegos:/juegos
+      - /mnt/archivos/archivo/multimedia/cine:/cine
     labels:
-      # Homepage
-      - homepage.group=Descargas
-      - homepage.name=JDownloader 2
-      - homepage.icon=jdownloader
-      - homepage.href=https://jdownloader.lan
-      - homepage.description=Download Manager
+      # Maestro
+      - maestro.group=Descargas
+      - maestro.name=JDownloader 2
+      - maestro.icon=jdownloader
+      - maestro.url=https://jdownloader.example.duckdns.org
+      - maestro.description=Download Manager
     networks:
       - caddy_net
 networks:

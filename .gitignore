@@ -1,52 +1,21 @@
-# ============================================================
-# SECRETS — Never commit actual .env files
-# ============================================================
-.env
-*.env
-!*.env.example
+# Se ignora todo y se habilita archivo por archivo lo que es configuración.
+# Un archivo nuevo no entra al repo hasta que una regla lo permita.
+*
+!*/
 
-# ============================================================
-# PERSISTENT DATA — Docker volumes & bind mounts
-# ============================================================
-**/data/
-**/db/
-**/postgres/
-**/config/
-**/qdrant_data/
-**/meili_data/
-**/ollama_data/
-**/beszel_data/
-**/storage/
-**/models/
-**/input/
-**/output/
-**/workflows/
-**/openwebui/
-**/perplexica/
-**/searxng/
-**/jackett/
-**/mosquitto/
-**/icons/
+!/.gitignore
+!/README.md
+!/README.es.md
 
-# Immich specific
-docker/immich/postgres/
-
-# Caddy TLS data
-docker/caddy-crowdsec/data/
-
-# ============================================================
-# KEYS & CERTIFICATES
-# ============================================================
-*.key
-*.pem
-*.crt
-*.p12
-
-# ============================================================
-# OS & EDITOR
-# ============================================================
-.DS_Store
-Thumbs.db
-*.swp
-*.swo
-.vscode/
+!docker/**/compose.yml
+!docker/**/.env.example
+!docker/**/Dockerfile.*
+!docker/**/*.sh
+!docker/**/*.service
+!docker/**/*.timer
+!docker/**/*.conf
+!docker/caddy/Caddyfile
+!docker/maestro/maestro.yaml
+!docker/samba/data/config.yml
+# Sin secretos: hosts, IPs privadas y rutas del orquestador.
+!docker/scripts/update.env

@@ -1,0 +1,25 @@
+services:
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:latest
+    container_name: qbittorrent
+    profiles: ["manual"]
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Argentina/Buenos_Aires
+      - WEBUI_PORT=8080
+    volumes:
+      - ./config:/config
+      - /mnt/archivos/archivo/multimedia/cine/descargas:/downloads_cine
+      - /mnt/juegos_software/juegos:/downloads_juegos
+    ports:
+      - 127.0.0.1:8081:8080
+      - 127.0.0.1:6881:6881
+      - 127.0.0.1:6881:6881/udp
+    restart: unless-stopped
+    networks:
+      - caddy_net
+
+networks:
+  caddy_net:
+    external: true

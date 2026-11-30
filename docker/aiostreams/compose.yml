@@ -1,0 +1,19 @@
+# Doc: https://github.com/Viren070/AIOStreams/blob/main/packages/docs/content/docs/getting-started/deployment.mdx
+# Bootstrap en .env (BASE_URL, SECRET_KEY, AIOSTREAMS_AUTH); el resto se configura desde el dashboard.
+services:
+  aiostreams:
+    image: ghcr.io/viren070/aiostreams:latest
+    container_name: aiostreams
+    restart: unless-stopped
+    ports:
+      - 127.0.0.1:3000:3000
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+    networks:
+      - caddy_net
+
+networks:
+  caddy_net:
+    external: true

@@ -1,6 +1,6 @@
 services:
   samba:
-    image: crazymax/samba
+    image: crazymax/samba:latest
     container_name: samba
     restart: unless-stopped
     network_mode: host
@@ -8,11 +8,17 @@ services:
       - ./data:/data
       - /mnt/archivos:/mnt/archivos
       - /mnt/juegos_software:/mnt/juegos_software
-    environment:
-      - TZ=${TZ}
+    env_file:
+      - .env
     secrets:
       - smb_password
+      - smb_password_familiar
+      - smb_password_invitado
 
 secrets:
   smb_password:
     environment: SMB_PASSWORD
+  smb_password_familiar:
+    file: ./secrets/smb_password_familiar
+  smb_password_invitado:
+    file: ./secrets/smb_password_invitado

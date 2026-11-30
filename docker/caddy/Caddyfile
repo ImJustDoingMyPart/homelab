@@ -1,0 +1,113 @@
+{
+	admin :2019
+}
+
+# --- Snippets ---
+
+(base_config) {
+	encode zstd gzip
+
+	log {
+		output file /var/log/caddy/access.log {
+			roll_size 100mb
+			roll_keep 5
+			roll_keep_for 720h
+		}
+		format json
+	}
+
+	header {
+		X-Frame-Options "SAMEORIGIN"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+}
+
+(base_security) {
+	tls {
+		dns duckdns {env.DUCKDNS_TOKEN}
+	}
+	import base_config
+	header {
+		Strict-Transport-Security "max-age=31536000;"
+	}
+}
+
+(insecure_upstream) {
+	transport http {
+		tls_insecure_skip_verify
+	}
+}
+
+# --- Wildcard Certificate ---
+# Usamos un comodín para evitar el límite de 1 registro TXT de DuckDNS
+*.{$DOMAIN} {
+	import base_security
+
+	@proxmox host proxmox.{$DOMAIN}
+	handle @proxmox {
+		reverse_proxy https://192.168.0.10:8006 {
+			import insecure_upstream
+		}
+	}
+
+	@adguard host adguard.{$DOMAIN}
+	handle @adguard {
+		reverse_proxy 192.168.0.12:80
+	}
+
+	@router host router.{$DOMAIN}
+	handle @router {
+		reverse_proxy 192.168.0.1
+	}
+
+	@immich host immich.{$DOMAIN}
+	handle @immich {
+		reverse_proxy immich_server:2283
+	}
+
+	@frigate host frigate.{$DOMAIN}
+	handle @frigate {
+		reverse_proxy frigate:5000
+	}
+
+	@syncthing host syncthing.{$DOMAIN}
+	handle @syncthing {
+		reverse_proxy syncthing:8384
+	}
+
+	@jdownloader host jdownloader.{$DOMAIN}
+	handle @jdownloader {
+		reverse_proxy jdownloader-2:5800
+	}
+
+	@jellyfin host jellyfin.{$DOMAIN}
+	handle @jellyfin {
+		reverse_proxy jellyfin:8096
+	}
+
+	@qbittorrent host qbittorrent.{$DOMAIN}
+	handle @qbittorrent {
+		reverse_proxy qbittorrent:8080
+	}
+
+	@aiostreams host aiostreams.{$DOMAIN}
+	handle @aiostreams {
+		reverse_proxy aiostreams:3000
+	}
+
+	@entreno host entreno.{$DOMAIN}
+	handle @entreno {
+		reverse_proxy entreno:80
+	}
+
+	@maestro host maestro.{$DOMAIN}
+	handle @maestro {
+		reverse_proxy maestro:8090
+	}
+
+	# Fallback para subdominios no definidos
+	handle {
+		abort
+	}
+}
