@@ -133,6 +133,8 @@ Un [script propio](docker/scripts/auto-update.sh) corre los domingos y actualiza
 
 [Restic](https://restic.net/) corre cada tres días y manda copias cifradas a Backblaze B2 y a mi PC. Antes genera un dump de la base de Immich, y después de cada copia verifica una muestra de los datos. Guarda 7 copias diarias, 4 semanales y 6 mensuales. Los instaladores del segundo disco quedan fuera del backup.
 
+Para la copia externa elegí Backblaze B2 después de investigar qué servicios me convenían. Para mis necesidades, resultó tremendamente barato.
+
 ### 🔐 Red y acceso
 
 - No hay puertos abiertos en el router. Desde afuera se entra por NetBird.

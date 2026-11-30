@@ -133,6 +133,8 @@ A [script of my own](docker/scripts/auto-update.sh) runs on Sundays and updates,
 
 [Restic](https://restic.net/) runs every three days and sends encrypted copies to Backblaze B2 and to my PC. It dumps the Immich database first, and verifies a sample of the data after each copy. It keeps 7 daily, 4 weekly and 6 monthly snapshots. The game installers on the second drive are left out.
 
+I chose Backblaze B2 for the offsite copy after researching which services suited me. For my needs, it turned out to be extremely cheap.
+
 ### 🔐 Network and access
 
 - The router has no open ports. Access from outside goes through NetBird.
