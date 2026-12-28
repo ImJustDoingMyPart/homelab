@@ -6,6 +6,7 @@
 !/.gitignore
 !/README.md
 !/README.es.md
+!/LICENSE
 
 !docker/**/compose.yml
 !docker/**/.env.example
