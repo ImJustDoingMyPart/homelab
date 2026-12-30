@@ -68,7 +68,6 @@ DNS and VPN run in LXC containers, apart from Docker. I can reboot the services 
 
 | Service | What I use it for |
 |---|---|
-| 📸 [Immich](https://immich.app/) | Family photos, with search and albums built from my folders ([Salvoxia's sidecar](https://github.com/Salvoxia/immich-folder-album-creator)) |
 | 🗂️ [Samba](https://github.com/crazy-max/docker-samba) | Network files, with a scoped user for each person |
 | 🔄 [Syncthing](https://syncthing.net/) | Notes and work folders synced across PC, server and phone |
 | 🎬 [Jellyfin](https://jellyfin.org/) | A small, permanent, hand-curated library |
@@ -126,12 +125,11 @@ A [script of my own](docker/scripts/auto-update.sh) runs on Sundays and updates,
 - Before touching DNS or VPN it snapshots the LXC. If the service then stops responding, it rolls back on its own.
 - For Docker it records the previous images, checks that whatever was running is still up and, on errors, puts what's needed for a manual rollback in the report.
 - The VPN is updated only if everything before it succeeded, since it is the way in from outside.
-- Immich is excluded, and I update it by hand after reading each release's notes.
 - The result arrives on Telegram.
 
 ### 3-2-1 backups
 
-[Restic](https://restic.net/) runs every three days and sends encrypted copies to Backblaze B2 and to my PC. It dumps the Immich database first, and verifies a sample of the data after each copy. It keeps 7 daily, 4 weekly and 6 monthly snapshots. The game installers on the second drive are left out.
+[Restic](https://restic.net/) runs every three days and sends encrypted copies to Backblaze B2 and to my PC. It verifies a sample of the data after each copy. It keeps 7 daily, 4 weekly and 6 monthly snapshots. The game installers on the second drive are left out.
 
 I chose Backblaze B2 for the offsite copy after researching which services suited me. For my needs, it turned out to be extremely cheap.
 
@@ -169,7 +167,6 @@ docker/
 ├── caddy/           reverse proxy and certificates
 ├── entreno/         serves the workout app
 ├── frigate/         camera and power watcher
-├── immich/          photos
 ├── jdownloader-2/   downloads
 ├── jellyfin/        library
 ├── maestro/         panel (the code has its own repo)

@@ -89,15 +89,11 @@ estado_repo() {
 	fi
 }
 
-# Lo que backup.sh marcó como AVISO/ERROR sin cortar la corrida: un dump que
-# falló, la PC que no contesta, archivos que restic no pudo leer. Sin esto una
-# corrida "exitosa" con B2 bien tapaba todo lo demás. `awk` saca duplicados
+# Lo que backup.sh marcó como AVISO/ERROR sin cortar la corrida: la PC que
+# no contesta, archivos que restic no pudo leer. Sin esto una corrida
+# "exitosa" con B2 bien tapaba todo lo demás. `awk` saca duplicados
 # (backup.sh escribe cada linea por stdout y por logger).
 avisos=$(grep -oP '(AVISO|ERROR): .*' <<< "$log" | awk '!visto[$0]++')
-
-# Dumps: los "→ … completado" contra los "→ AVISO/ERROR" (uno por base).
-dumps_ok=$(grep -cE '→ Dump de .* completado' <<< "$log")
-dumps_mal=$(grep -cE '→ (AVISO|ERROR):' <<< "$log")
 
 # --- El mensaje ----------------------------------------------------------
 if [ "$resultado" = "success" ]; then
@@ -110,12 +106,7 @@ if [ "$resultado" = "success" ]; then
 
 		printf '<blockquote>'
 		printf '☁️ <b>B2</b> — %s\n' "$(estado_repo 'B2' 'B2')"
-		printf '🏠 <b>PC local</b> — %s\n' "$(estado_repo 'PC local' 'local')"
-		if [ "$dumps_mal" -eq 0 ]; then
-			printf '🗄️ <b>Dumps</b> — %s/%s OK' "$dumps_ok" "$dumps_ok"
-		else
-			printf '🗄️ <b>Dumps</b> — %s OK · ❌ %s' "$dumps_ok" "$dumps_mal"
-		fi
+		printf '🏠 <b>PC local</b> — %s' "$(estado_repo 'PC local' 'local')"
 		printf '</blockquote>\n'
 
 		# Estadísticas de la primera pasada (B2); la de la PC es la misma data.

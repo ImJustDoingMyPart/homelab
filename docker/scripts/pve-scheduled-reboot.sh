@@ -98,7 +98,7 @@ avisar() {
 
 # Parar los contenedores a mano les da 60 s reales. Sin esto el SIGTERM les llega
 # recién desde systemd al apagar la VM, con el default de Docker: 10 s. Importa
-# para las bases de datos (Immich).
+# para las bases de datos.
 # Quedan marcados como detenidos a mano, así que `restart: unless-stopped` no los
 # levanta al volver: de eso se encarga docker-stacks.service en cada boot.
 # La salida se captura en una variable y DESPUÉS se busca la marca. Encadenar

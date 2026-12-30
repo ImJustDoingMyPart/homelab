@@ -68,7 +68,6 @@ DNS y VPN van en contenedores LXC separados de Docker. Así puedo reiniciar la V
 
 | Servicio | Para qué lo uso |
 |---|---|
-| 📸 [Immich](https://immich.app/) | Fotos de la casa, con búsqueda y álbumes armados según mis carpetas ([sidecar de Salvoxia](https://github.com/Salvoxia/immich-folder-album-creator)) |
 | 🗂️ [Samba](https://github.com/crazy-max/docker-samba) | Archivos en red, con un usuario acotado para cada persona |
 | 🔄 [Syncthing](https://syncthing.net/) | Notas y carpetas de trabajo sincronizadas entre la PC, el server y el celular |
 | 🎬 [Jellyfin](https://jellyfin.org/) | Una biblioteca chica y permanente, curada a mano |
@@ -126,12 +125,11 @@ Un [script propio](docker/scripts/auto-update.sh) corre los domingos y actualiza
 - Antes de tocar el DNS o la VPN toma un snapshot del LXC. Si después el servicio no responde, vuelve atrás solo.
 - En Docker anota las imágenes anteriores, revisa que lo que estaba corriendo siga en pie y, ante un error, deja en el reporte los datos para volver a mano.
 - La VPN se actualiza solo si lo anterior salió bien, porque es la puerta de entrada remota.
-- Immich queda afuera y lo actualizo a mano, después de leer las notas de cada versión.
 - El resultado llega por Telegram.
 
 ### Backups 3-2-1
 
-[Restic](https://restic.net/) corre cada tres días y manda copias cifradas a Backblaze B2 y a mi PC. Antes genera un dump de la base de Immich, y después de cada copia verifica una muestra de los datos. Guarda 7 copias diarias, 4 semanales y 6 mensuales. Los instaladores de juegos del segundo disco quedan fuera del backup.
+[Restic](https://restic.net/) corre cada tres días y manda copias cifradas a Backblaze B2 y a mi PC. Después de cada copia verifica una muestra de los datos. Guarda 7 copias diarias, 4 semanales y 6 mensuales. Los instaladores de juegos del segundo disco quedan fuera del backup.
 
 Para la copia externa elegí Backblaze B2 después de investigar qué servicios me convenían. Para mis necesidades, resultó tremendamente barato.
 
@@ -169,7 +167,6 @@ docker/
 ├── caddy/           reverse proxy y certificados
 ├── entreno/         publicación de la app de entrenamiento
 ├── frigate/         cámara y vigilante de encendido
-├── immich/          fotos
 ├── jdownloader-2/   descargas
 ├── jellyfin/        biblioteca
 ├── maestro/         panel (el código está en su propio repo)

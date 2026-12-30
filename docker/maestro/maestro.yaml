@@ -40,7 +40,6 @@ services:
     check: { dns: adguard.example.duckdns.org, resolver: 192.168.0.12 }
 
   caddy/caddy:                 { check: { http: "http://caddy:2019/config/" } }
-  immich/immich-server:        { check: { http: "http://immich_server:2283" } }
   syncthing/syncthing:         { check: { http: "http://syncthing:8384" } }
   jdownloader-2/jdownloader-2: { check: { http: "http://jdownloader-2:5800" } }
   jellyfin/jellyfin:           { url: "https://jellyfin.example.duckdns.org", check: { http: "http://jellyfin:8096/health" } }

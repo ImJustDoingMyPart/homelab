@@ -61,11 +61,6 @@
 		reverse_proxy 192.168.0.1
 	}
 
-	@immich host immich.{$DOMAIN}
-	handle @immich {
-		reverse_proxy immich_server:2283
-	}
-
 	@frigate host frigate.{$DOMAIN}
 	handle @frigate {
 		reverse_proxy frigate:5000

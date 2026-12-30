@@ -14,27 +14,23 @@
 # RESTIC_PASSWORD, RESTIC_REPOSITORY, RESTIC_REPOSITORY_LOCAL y MAESTRO_PUSH_URL.
 #
 # El reporte a Telegram lo arma notify-restic.sh (ExecStopPost) leyendo ESTE
-# log: busca literalmente "Dumps de bases de datos completados", "Backup a B2
-# completado", "Repo B2 verificado", "Backup a PC local completado", "Repo local
-# verificado", "Backup finalizado exitosamente en …" y las líneas "AVISO:" /
-# "ERROR:". Si se cambia un texto acá, cambiarlo allá.
+# log: busca literalmente "Backup a B2 completado", "Repo B2 verificado",
+# "Backup a PC local completado", "Repo local verificado", "Backup finalizado
+# exitosamente en …" y las líneas "AVISO:" / "ERROR:". Si se cambia un texto
+# acá, cambiarlo allá.
 #
 # Sin `set -e`, a propósito: cada paso decide su propio veredicto. Con `set -e`
-# un `forget` fallido en B2 cortaba el script antes del backup a la PC —el
-# 3-2-1 quedaba en un solo destino justo cuando algo andaba mal—, y un dump
-# fallido cortaba todo antes de copiar un solo archivo.
+# un `forget` fallido en B2 cortaba el script antes del backup a la PC: el
+# 3-2-1 quedaba en un solo destino justo cuando algo andaba mal.
 set -uo pipefail
 
 source /etc/restic/b2.env
 export HOME="/root"
 
-# Los dumps tienen hashes de contraseñas y tokens (Immich), y
-# /mnt/archivos entero está compartido por Samba: nada de lo que escriba este
-# script queda legible para otros.
+# Nada de lo que escriba este script (corre como root) queda legible para otros.
 umask 077
 
 LOG_TAG="restic-backup"
-DUMP_DIR="/mnt/archivos/db_dumps"
 MAESTRO_PUSH_URL="${MAESTRO_PUSH_URL:-}"
 START_TIME=$(date +%s)
 
@@ -84,41 +80,6 @@ if ! flock -n 9; then
     avisar_maestro down UPDATE_RUNNING
     exit 1
   fi
-fi
-
-# --- Dumps de bases de datos ---
-# Cada dump se escribe a .tmp y se renombra solo si salió bien: si uno falla,
-# el snapshot conserva el dump anterior en vez de quedarse sin ninguno.
-DUMP_FAIL=()
-
-dump_pg() {  # nombre, contenedor, comando dentro del contenedor
-  local name="$1" ctr="$2"; shift 2
-  local out="$DUMP_DIR/$name.sql.gz"
-  if ! docker ps --format '{{.Names}}' | grep -qx "$ctr"; then
-    log "  → AVISO: $ctr no está corriendo, se conserva el dump anterior de $name."
-    DUMP_FAIL+=("$name")
-    return
-  fi
-  if docker exec "$ctr" "$@" | gzip > "$out.tmp"; then
-    mv -f "$out.tmp" "$out"
-    log "  → Dump de $name completado."
-  else
-    rm -f "$out.tmp"
-    log "  → ERROR: falló el dump de $name, se conserva el anterior."
-    DUMP_FAIL+=("$name")
-  fi
-}
-
-log "Creando dumps de bases de datos..."
-mkdir -p "$DUMP_DIR"
-# umask cubre lo nuevo; esto corrige lo que quedó de antes con 644.
-chmod -R go-rwx "$DUMP_DIR"
-dump_pg     "Immich PostgreSQL" immich_postgres pg_dumpall -U postgres
-
-if [ ${#DUMP_FAIL[@]} -eq 0 ]; then
-  log "Dumps de bases de datos completados."
-else
-  log "AVISO: dumps con problemas: ${DUMP_FAIL[*]}. El backup sigue igual."
 fi
 
 # --- Un repo: unlock → backup → forget → check ---
